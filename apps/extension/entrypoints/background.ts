@@ -2,11 +2,12 @@ import { defineBackground } from 'wxt/utils/define-background';
 import { browser } from 'wxt/browser';
 
 /** Runs INSIDE the target page: captures its live DOM (post-JS state). */
-function extractPage(): { url: string; title: string; html: string } {
+function extractPage(): { url: string; title: string; html: string; selectedText: string } {
   return {
     url: window.location.href,
     title: document.title,
     html: document.documentElement.outerHTML,
+    selectedText: window.getSelection()?.toString().trim().slice(0, 8000) ?? '',
   };
 }
 
@@ -51,7 +52,7 @@ export default defineBackground(() => {
 
         sendResponse({
           ok: true,
-          data: { url: data.url, title: data.title, html: data.html, screenshot },
+          data: { url: data.url, title: data.title, html: data.html, screenshot, selectedText: data.selectedText },
         });
       } catch (e) {
         sendResponse({ ok: false, error: (e as Error).message });

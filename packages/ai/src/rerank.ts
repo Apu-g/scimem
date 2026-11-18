@@ -1,5 +1,5 @@
 /**
- * NVIDIA rerank client — an OPTIONAL quality step.
+ * NVIDIA rerank client — an OPTIONAL quality step with fallback chain.
  *
  * S1.3b verified the endpoint and request shape
  * (`POST https://ai.api.nvidia.com/v1/retrieval/nvidia/reranking`, body
@@ -24,41 +24,62 @@ export interface RerankRequest {
   topN?: number;
 }
 
+function parseFallbackModels(envValue: string | undefined): string[] {
+  if (!envValue) return [];
+  return envValue.split(',').map((m) => m.trim()).filter(Boolean);
+}
+
 export async function rerank(request: RerankRequest): Promise<RerankResult> {
   const env = serverEnv();
-  const start = Date.now();
-  let res: Response;
-  try {
-    res = await fetch('https://ai.api.nvidia.com/v1/retrieval/nvidia/reranking', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: env.NVIDIA_RERANK_MODEL,
-        query: { text: request.query },
-        passages: request.passages.map((text) => ({ text })),
-      }),
-    });
-  } catch (e) {
-    throw new RerankUnavailableError(`rerank network error: ${(e as Error).message}`);
+  const primaryModel = env.NVIDIA_RERANK_MODEL;
+  const fallbackModels = parseFallbackModels(env.NVIDIA_RERANK_FALLBACK_MODELS);
+  
+  // If no primary model configured, rerank is not available
+  if (!primaryModel) {
+    throw new RerankUnavailableError('NVIDIA_RERANK_MODEL not configured');
   }
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new RerankUnavailableError(`rerank ${res.status} (${env.NVIDIA_RERANK_MODEL}): ${text.slice(0, 200)}`);
-  }
-  const body = (await res.json()) as { rankings?: { index: number; logit: number }[] };
-  if (!body.rankings) {
-    throw new RerankUnavailableError('rerank: response missing rankings');
-  }
-  const subset = request.topN && request.topN > 0 ? body.rankings.slice(0, request.topN) : body.rankings;
-  return {
-    ranked: subset.map((r) => r.index),
-    scores: subset.map((r) => r.logit),
-    latencyMs: Date.now() - start,
-    model: env.NVIDIA_RERANK_MODEL,
+  
+  const allModels = [primaryModel, ...fallbackModels];
+
+  const baseBody = {
+    query: { text: request.query },
+    passages: request.passages.map((text) => ({ text })),
   };
+
+  for (const model of allModels) {
+    const start = Date.now();
+    let res: Response;
+    try {
+      res = await fetch('https://ai.api.nvidia.com/v1/retrieval/nvidia/reranking', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ...baseBody, model }),
+      });
+    } catch (e) {
+      // network error = try next fallback
+      continue;
+    }
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      if (/402|404|429/.test(String(res.status))) continue;
+      throw new RerankUnavailableError(`rerank ${res.status} (${model}): ${text.slice(0, 200)}`);
+    }
+    const body = (await res.json()) as { rankings?: { index: number; logit: number }[] };
+    if (!body.rankings) {
+      throw new RerankUnavailableError('rerank: response missing rankings');
+    }
+    const subset = request.topN && request.topN > 0 ? body.rankings.slice(0, request.topN) : body.rankings;
+    return {
+      ranked: subset.map((r) => r.index),
+      scores: subset.map((r) => r.logit),
+      latencyMs: Date.now() - start,
+      model,
+    };
+  }
+  throw new RerankUnavailableError(`All NVIDIA rerank fallback models exhausted (${allModels.join(', ')})`);
 }
 
 /**

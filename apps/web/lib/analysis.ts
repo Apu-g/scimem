@@ -24,7 +24,7 @@ export interface AnalysisResult {
   outputChars: number;
 }
 
-const MAX_PER_SOURCE_CHARS = 2500;
+const MAX_PER_SOURCE_CHARS = 8000;
 
 export function buildAnalysisPrompt(sources: AnalysisSource[]): {
   system: string;
@@ -53,10 +53,13 @@ export function buildAnalysisPrompt(sources: AnalysisSource[]): {
     'Output rules — follow exactly:',
     '- Markdown. No preamble, no "here is", no closing summary.',
     '- Start with a one-line "TL;DR" that is a real answer, not a description.',
-    '- Then at most 6 bullets of concrete facts. Exact names, numbers and URLs over paraphrase.',
+    '- Then 15-25 bullets of concrete facts covering ALL sources. Exact names, numbers, technical details, dates, URLs over paraphrase. Each bullet MUST cite its source like [1], [2], etc. Group related facts under sub-bullets if needed.',
     '- Then a "Key sources" list, one line each: [n] title — <url>. Use ONLY the given ids/urls.',
     '- Never invent a source, url, or id that is not in the input.',
     '- If two sources disagree, say so in one line under "Conflicts". Omit the section if none.',
+    '- IMPORTANT: Your bullets must collectively cover every source provided. Do not skip sources. If a source adds little unique info, note it in one bullet with its citation.',
+    '- Be exhaustive: if the input has 20 sources, your bullets should reflect content from all 20.',
+    '- Respond in plain text markdown only.',
   ].join('\n');
 
   const user = `Sources:\n\n${body}`;

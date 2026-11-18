@@ -101,7 +101,7 @@ export interface HybridWeights {
  */
 export function hybridScore(
   input: { vector: number | null; bm25: number; recency: number; phrase: number },
-  weights: HybridWeights = { vector: 0.55, lexical: 0.25, recency: 0.12, phrase: 0.08 },
+  weights: HybridWeights = { vector: 0.48, lexical: 0.22, recency: 0.1, phrase: 0.2 },
 ): number {
   const v = input.vector ?? 0;
   const lex = Math.min(1, input.bm25 / 6); // ~6 is a strong hit in a 12-doc corpus

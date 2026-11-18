@@ -15,11 +15,15 @@ const serverEnvSchema = z.object({
   NVIDIA_API_KEY: z.string().min(1),
   NVIDIA_EMBED_MODEL: z.string().min(1),
   NVIDIA_EMBED_DIM: z.preprocess(emptyToUndefined, z.number().int().positive()),
-  NVIDIA_RERANK_MODEL: z.string().min(1),
+  NVIDIA_RERANK_MODEL: z.string().optional(),
+  NVIDIA_EMBED_FALLBACK_MODELS: z.string().optional(),
+  NVIDIA_RERANK_FALLBACK_MODELS: z.string().optional(),
   GROQ_API_KEY: z.string().min(1),
   GROQ_MODEL: z.string().min(1),
+  GROQ_FALLBACK_MODELS: z.string().optional(),
   OPENROUTER_API_KEY: z.string().min(1),
-  OPENROUTER_MODEL: z.string().min(1),
+  OPENROUTER_MODEL: z.string().min(1).optional(),
+  OPENROUTER_FALLBACK_MODELS: z.string().optional(),
   APP_BASE_URL: z.string().url(),
 });
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

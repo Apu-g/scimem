@@ -4,15 +4,6 @@ import { defaultProject, findProjectByName } from '@/lib/pipeline';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * GET /api/trace?projectName=X
- *
- * The trace view for one project: every source that was captured, in capture
- * order, with the link that makes it re-openable, plus the questions asked and
- * the retrieval decisions behind each answer. This is what the ⚡ / 🧠 cards are
- * built from — they must carry the source URLs or the pasted context in another
- * chat has no way back to the evidence.
- */
 export async function GET(req: NextRequest) {
   const { supabase, user } = await authedClient(req);
   if (!supabase || !user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
@@ -22,94 +13,80 @@ export async function GET(req: NextRequest) {
     ? await findProjectByName(supabase, user.id, name)
     : await defaultProject(supabase, user.id);
   if (!project) {
-    return NextResponse.json({ error: name ? `project not found: "${name}"` : 'no project yet' }, { status: 404 });
+    return NextResponse.json({ error: name ? 'project not found: "' + name + '"' : 'no project yet' }, { status: 404 });
   }
 
-  const [eventsRes, chunksRes, asksRes] = await Promise.all([
-    supabase
-      .from('events')
+  const [eventsRes, chunksRes, asksRes, knowledgeRes, provenanceRes, researchRes] = await Promise.all([
+    supabase.from('events')
       .select('id, url, title, source_type, platform, metadata, captured_at')
-      .eq('project_id', project.id)
-      .order('captured_at', { ascending: true }),
+      .eq('project_id', project.id).order('captured_at', { ascending: false }).limit(100),
     supabase.from('chunks').select('id, event_id').eq('project_id', project.id),
-    supabase
-      .from('queries')
-      .select('id, question, answer, client, latency_ms, tokens_raw, tokens_compiled, created_at')
-      .eq('project_id', project.id)
-      .order('created_at', { ascending: false })
-      .limit(20),
+    supabase.from('queries')
+      .select('id, question, answer, client, latency_ms, tokens_raw, tokens_compiled, plan, pack, created_at')
+      .eq('project_id', project.id).order('created_at', { ascending: false }).limit(30),
+    supabase.from('knowledge_items')
+      .select('id, kind, subject_key, statement, status, confidence, valid_from, superseded_at, superseded_by')
+      .eq('project_id', project.id).order('valid_from', { ascending: false }).limit(100),
+    supabase.from('provenance_links')
+      .select('id, from_type, from_id, to_type, to_id, relation, created_at')
+      .eq('project_id', project.id).order('created_at', { ascending: false }).limit(250),
+    supabase.from('research_pages')
+      .select('id, url, domain, title, snippet, status, visit_count, first_seen, last_seen, last_checked_at, snapshot_path')
+      .eq('project_id', project.id).order('last_seen', { ascending: false }).limit(100),
   ]);
 
-  for (const [name, res] of [
-    ['events', eventsRes],
-    ['chunks', chunksRes],
-    ['queries', asksRes],
-  ] as const) {
-    if (res.error) {
-      return NextResponse.json({ error: `${name} load failed: ${res.error.message}` }, { status: 500 });
-    }
+  const results = [
+    ['events', eventsRes], ['chunks', chunksRes], ['queries', asksRes],
+    ['knowledge', knowledgeRes], ['provenance', provenanceRes], ['research', researchRes],
+  ] as const;
+  for (const [label, result] of results) {
+    if (result.error) return NextResponse.json({ error: label + ' load failed: ' + result.error.message }, { status: 500 });
   }
 
   const chunks = (chunksRes.data ?? []) as Array<{ id: string; event_id: string }>;
   const chunksByEvent = new Map<string, number>();
-  for (const c of chunks) chunksByEvent.set(c.event_id, (chunksByEvent.get(c.event_id) ?? 0) + 1);
+  for (const chunk of chunks) chunksByEvent.set(chunk.event_id, (chunksByEvent.get(chunk.event_id) ?? 0) + 1);
 
-  const events = (eventsRes.data ?? []) as Array<{
-    id: string;
-    url: string | null;
-    title: string | null;
-    source_type: string;
-    platform: string | null;
-    metadata?: Record<string, unknown> | null;
-    captured_at: string;
-  }>;
-
-  const sources = events.map((e) => {
-    const meta = (e.metadata ?? {}) as { platform?: string; visit_count?: number };
+  const sources = (eventsRes.data ?? []).map((event: {
+    id: string; url: string | null; title: string | null; source_type: string;
+    platform: string | null; metadata?: Record<string, unknown> | null; captured_at: string;
+  }) => {
+    const metadata = event.metadata ?? {};
     return {
-      id: e.id,
-      title: e.title || e.url || 'Untitled source',
-      url: e.url,
-      platform: meta.platform ?? e.platform ?? e.source_type,
-      source_type: e.source_type,
-      captured_at: e.captured_at,
-      chunks: chunksByEvent.get(e.id) ?? 0,
-      visits: meta.visit_count ?? null,
-      has_snapshot: Boolean((e.metadata as { snapshot_path?: string } | null)?.snapshot_path),
-      has_screenshot: Boolean((e.metadata as { screenshot_path?: string } | null)?.screenshot_path),
+      id: event.id, title: event.title || event.url || 'Untitled source', url: event.url,
+      platform: String(metadata.platform ?? event.platform ?? event.source_type),
+      source_type: event.source_type, captured_at: event.captured_at,
+      chunks: chunksByEvent.get(event.id) ?? 0,
+      visits: typeof metadata.visit_count === 'number' ? metadata.visit_count : null,
+      has_snapshot: Boolean(metadata.snapshot_path), has_screenshot: Boolean(metadata.screenshot_path),
     };
   });
 
-  const asks = (asksRes.data ?? []) as Array<{
-    id: string;
-    question: string;
-    answer: string | null;
-    client: string;
-    latency_ms: number | null;
-    tokens_raw: number | null;
-    tokens_compiled: number | null;
-    created_at: string;
-  }>;
+  const asks = (asksRes.data ?? []).map((ask: {
+    id: string; question: string; answer: string | null; client: string;
+    latency_ms: number | null; tokens_raw: number | null; tokens_compiled: number | null;
+    plan: Record<string, unknown> | null; pack: Record<string, unknown> | null; created_at: string;
+  }) => ({
+    id: ask.id, question: ask.question, answer: ask.answer?.slice(0, 600) ?? null,
+    client: ask.client, latency_ms: ask.latency_ms,
+    tokens_in: ask.tokens_raw, tokens_out: ask.tokens_compiled,
+    plan: ask.plan, pack: ask.pack, created_at: ask.created_at,
+  }));
 
+  const knowledge = knowledgeRes.data ?? [];
+  const provenance = provenanceRes.data ?? [];
+  const research = researchRes.data ?? [];
   return NextResponse.json({
     project: { id: project.id, name: project.name ?? project.id },
     totals: {
-      sources: sources.length,
-      chunks: chunks.length,
-      asks: asks.length,
-      first_captured_at: sources[0]?.captured_at ?? null,
-      last_captured_at: sources[sources.length - 1]?.captured_at ?? null,
+      sources: sources.length, chunks: chunks.length, asks: asks.length,
+      knowledge: knowledge.length,
+      conflicts: knowledge.filter((item: { status: string }) => item.status === 'CONFLICTING').length,
+      superseded: knowledge.filter((item: { status: string }) => item.status === 'SUPERSEDED').length,
+      research: research.length,
+      first_captured_at: sources[sources.length - 1]?.captured_at ?? null,
+      last_captured_at: sources[0]?.captured_at ?? null,
     },
-    sources,
-    asks: asks.map((a) => ({
-      id: a.id,
-      question: a.question,
-      answer: a.answer?.slice(0, 600) ?? null,
-      client: a.client,
-      latency_ms: a.latency_ms,
-      tokens_in: a.tokens_raw,
-      tokens_out: a.tokens_compiled,
-      created_at: a.created_at,
-    })),
+    sources, asks, knowledge, provenance, research,
   });
 }

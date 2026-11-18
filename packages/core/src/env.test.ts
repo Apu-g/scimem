@@ -24,12 +24,13 @@ describe('serverEnv', () => {
     expect(() => parseServerEnv(source)).toThrowError(/GROQ_API_KEY: missing/);
   });
 
-  it('names every missing variable at once', () => {
+  it('reports required missing variables and allows an omitted fallback primary model', () => {
     const source = validServerSource();
     delete source.NVIDIA_API_KEY;
     delete source.OPENROUTER_MODEL;
     expect(() => parseServerEnv(source)).toThrowError(/NVIDIA_API_KEY: missing/);
-    expect(() => parseServerEnv(source)).toThrowError(/OPENROUTER_MODEL: missing/);
+    source.NVIDIA_API_KEY = 'nvapi-test';
+    expect(parseServerEnv(source).OPENROUTER_MODEL).toBeUndefined();
   });
 
   it('coerces NVIDIA_EMBED_DIM string into a positive integer', () => {

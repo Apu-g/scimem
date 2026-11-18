@@ -1,24 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chatFast } from '@scimem/ai';
+import { chatFast, chatAnswer } from '@scimem/ai';
 import { authedClient } from '@/lib/supabase/auth';
 import { defaultProject, findProjectByName } from '@/lib/pipeline';
 import { buildAnalysisPrompt, toAnalysisResult, type AnalysisSource } from '@/lib/analysis';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_SOURCES = 25;
+const MAX_SOURCES = 100;
+const MAX_TOTAL_INPUT_CHARS = 150_000;
+const MAX_OUTPUT_TOKENS = 12000; // 12k tokens for exhaustive detail
 
 /**
  * GET /api/analyze?projectName=X
  *
- * The compressed read of a project, used by the ⚡ card. Groq (chatFast) rather
- * than OpenRouter: this is a summarisation over bulk text where latency and cost
- * matter more than prose quality, and it is already verified at ~700ms.
+ * The compressed read of a project, used by the ⚡ card.
+ * Uses OpenRouter 70B model for high-quality analysis.
+ * Processes entire project context (up to 150k chars).
  *
- * Every source line carries its URL so the analysis remains traceable after it
- * is pasted into another chat.
+ * Every source line carries its URL so the analysis remains traceable.
  */
 export async function GET(req: NextRequest) {
+  const started = Date.now();
   const { supabase, user } = await authedClient(req);
   if (!supabase || !user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
@@ -63,16 +65,33 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'nothing captured in this project yet' }, { status: 404 });
   }
 
-  const started = Date.now();
-  const { system, user: prompt, inputChars } = buildAnalysisPrompt(sources);
-  const completion = await chatFast({
+  // Build prompt and truncate if total input exceeds limit
+  let { system, user: prompt, inputChars } = buildAnalysisPrompt(sources);
+  
+  if (inputChars > MAX_TOTAL_INPUT_CHARS) {
+    let total = 0;
+    const trimmedSources: AnalysisSource[] = [];
+    for (const s of sources) {
+      const sourceChars = s.text.length + (s.title?.length || 0) + (s.url?.length || 0) + 200;
+      if (total + sourceChars > MAX_TOTAL_INPUT_CHARS) break;
+      trimmedSources.push(s);
+      total += sourceChars;
+    }
+    ({ system, user: prompt, inputChars } = buildAnalysisPrompt(trimmedSources));
+  }
+
+  // Use OpenRouter 70B for analysis with high token budget
+  const completion = await chatAnswer({
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: prompt },
     ],
-    maxTokens: 900,
-    temperature: 0.2,
+    maxTokens: MAX_OUTPUT_TOKENS,
   });
+
+  if (!completion.content || completion.content.trim().length === 0) {
+    return NextResponse.json({ error: 'model returned empty analysis' }, { status: 500 });
+  }
 
   const result = toAnalysisResult(completion.content, sources, inputChars);
 

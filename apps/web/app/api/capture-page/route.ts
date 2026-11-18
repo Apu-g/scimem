@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { persistKnowledgeForEvent } from '@/lib/intelligence';
 import { embed, toVectorLiteral } from '@scimem/ai';
 import { authedClient } from '@/lib/supabase/auth';
 import { estTokens, resolveProject, sha256Hex, splitChunks } from '@/lib/pipeline';
@@ -92,6 +93,10 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
 
     if (existing) {
+      after(async () => {
+        try { await persistKnowledgeForEvent(supabase, { projectId: project.id, eventId: existing.id, content: text }); }
+        catch { /* capture already succeeded; extraction is best effort */ }
+      });
       if (pageExisting) {
         const nextVisits = (pageExisting.visit_count ?? 1) + 1;
         await supabase
@@ -225,6 +230,11 @@ export async function POST(req: NextRequest) {
     if (chunkErr) {
       return NextResponse.json({ error: `chunk insert failed: ${chunkErr.message}` }, { status: 500 });
     }
+
+    after(async () => {
+      try { await persistKnowledgeForEvent(supabase, { projectId: project.id, eventId: evt.id, content: text }); }
+      catch { /* capture already succeeded; extraction is best effort */ }
+    });
 
     return NextResponse.json({
       ok: true,
