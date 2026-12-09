@@ -1,0 +1,25 @@
+{
+  "name": "@scimem/local",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp src/dashboard.html dist/dashboard.html",
+    "dev": "pnpm build && node dist/server.js",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run src"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "cheerio": "^1.2.0",
+    "defuddle": "^0.19.13",
+    "linkedom": "^0.18.15",
+    "zod": "^4.6.5"
+  }
+}

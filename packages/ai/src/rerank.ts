@@ -58,7 +58,7 @@ export async function rerank(request: RerankRequest): Promise<RerankResult> {
         },
         body: JSON.stringify({ ...baseBody, model }),
       });
-    } catch (e) {
+    } catch {
       // network error = try next fallback
       continue;
     }

@@ -1,0 +1,204 @@
+/*
+  SCIMEM / memory studio
+  Glass surfaces, editorial cards and pastel jewel colors inspired by the user's
+  blue/plum/lilac/sage/pink layered-panel reference.
+*/
+.scimem-shell{
+  --scimem-ink:#f7f5ff;
+  --scimem-soft:#c4badf;
+  --scimem-line:rgba(220,210,255,.2);
+  min-width:300px;
+  min-height:100vh;
+  color:var(--scimem-ink);
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse at 100% 3%,rgba(191,134,255,.33),transparent 37%),
+    radial-gradient(ellipse at -4% 60%,rgba(232,147,194,.16),transparent 45%),
+    radial-gradient(ellipse at 102% 100%,rgba(176,224,162,.15),transparent 36%),
+    #150c36!important;
+  -webkit-font-smoothing:antialiased;
+}
+.scimem-shell *{scrollbar-color:rgba(180,157,251,.48) transparent}
+.scimem-shell .scimem-header{
+  background:linear-gradient(116deg,rgba(24,12,146,.98),rgba(69,36,134,.92));
+  border-color:rgba(241,236,255,.23)!important;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  box-shadow:0 13px 36px rgba(8,6,35,.22);
+}
+.scimem-header:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:190px;height:170px;border-radius:32%;
+  background:linear-gradient(125deg,rgba(252,169,210,.29),rgba(178,146,255,.19));
+  transform:rotate(-22deg);
+  right:-55px;top:-104px;
+  border:1px solid rgba(255,255,255,.12);
+}
+.scimem-header:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:105px;height:135px;border-radius:27px;
+  background:rgba(148,196,160,.15);transform:rotate(13deg);
+  right:16px;top:-94px;
+}
+.scimem-shell .scimem-header .text-slate-500{color:#ded5ff}
+.scimem-shell .scimem-header h1{font-size:19px;letter-spacing:-.055em}
+.scimem-shell .scimem-header h1 span{color:#c9ff93}
+.scimem-shell .scimem-header .grid.size-9{
+  background:linear-gradient(135deg,#ceff87,#a7eaf0)!important;
+  color:#1b127d!important;border:1px solid #e0ffc9!important;
+  box-shadow:0 10px 24px rgba(6,3,50,.35);border-radius:15px;
+}
+.scimem-shell .scimem-projectbar{
+  background:linear-gradient(135deg,rgba(96,55,136,.53),rgba(39,35,101,.45));
+  border-color:rgba(237,223,255,.19)!important;
+}
+.scimem-shell .scimem-projectbar label{color:#e5d6ff;font-weight:700}
+.scimem-shell .scimem-projectbar>div.flex button{
+  background:rgba(253,250,255,.11);border:1px solid rgba(236,218,255,.24);
+  border-radius:999px;transition:transform .17s ease,background .17s ease;
+  color:#f1edff;
+}
+.scimem-shell .scimem-projectbar>div.flex button:hover{transform:translateY(-1px);background:rgba(191,162,255,.25)}
+.scimem-shell .scimem-tabbar{
+  position:sticky;top:0;z-index:9;
+  background:rgba(20,13,58,.86);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-color:rgba(230,221,255,.15)!important;
+}
+.scimem-shell .scimem-navtab{
+  font-size:11px!important;
+  font-weight:750;letter-spacing:.01em;
+  border:1px solid transparent;
+  border-radius:13px;
+  color:#c7c0e3;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.scimem-shell .scimem-navtab:hover{background:rgba(174,147,248,.16);color:white}
+.scimem-shell .scimem-navtab.is-selected{
+  background:linear-gradient(140deg,rgba(139,102,226,.55),rgba(78,62,166,.67))!important;
+  color:#e8ffcf!important;border-color:rgba(212,250,176,.35);
+  box-shadow:inset 0 -2px 0 #c6ff98;
+}
+.scimem-shell .scimem-body{padding-top:21px;padding-bottom:32px}
+.scimem-shell .scimem-body>p,
+.scimem-shell .scimem-body>label,
+.scimem-shell .scimem-body>div,
+.scimem-shell .scimem-body>article{position:relative}
+.scimem-shell .text-slate-500{color:#aaa3cb!important}
+.scimem-shell .text-slate-400{color:#c5bddc!important}
+.scimem-shell .text-slate-300{color:#e1dcf0!important}
+.scimem-shell .text-emerald-200{color:#d1ffa0!important}
+.scimem-shell .text-\[\#8cf2cb\]{color:#d1ffa0!important}
+.scimem-shell .scimem-input{
+  color:white!important;
+  background:rgba(15,11,49,.61)!important;
+  border:1px solid rgba(212,201,255,.28)!important;
+  border-radius:15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:background .17s ease,border-color .17s ease,box-shadow .17s ease;
+}
+.scimem-shell .scimem-input:focus{
+  border-color:#d0ffa4!important;background:rgba(20,14,62,.86)!important;
+  box-shadow:0 0 0 3px rgba(201,255,151,.12)!important;
+  outline:0;
+}
+.scimem-shell .scimem-input::placeholder{color:#988eba}
+.scimem-shell .scimem-primary{
+  background:linear-gradient(120deg,#caff90,#9de4d3)!important;
+  border:1px solid rgba(225,255,199,.8)!important;
+  border-radius:14px!important;
+  color:#26134a!important;font-weight:800!important;
+  box-shadow:0 8px 22px rgba(160,248,146,.14);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.scimem-shell .scimem-secondary{
+  background:rgba(226,207,255,.11)!important;
+  border:1px solid rgba(222,207,255,.27)!important;
+  color:#fff!important;border-radius:14px!important;
+  transition:transform .15s ease,background .15s ease;
+}
+.scimem-shell .scimem-primary:hover:not(:disabled),
+.scimem-shell .scimem-secondary:hover:not(:disabled){
+  transform:translateY(-1px);
+  box-shadow:0 12px 24px rgba(9,5,43,.24);
+}
+.scimem-shell .scimem-secondary:hover:not(:disabled){background:rgba(200,166,254,.2)!important}
+.scimem-shell button:focus-visible,.scimem-shell a:focus-visible{
+  outline:2px solid #d5ffaf;outline-offset:3px;
+}
+.scimem-shell .scimem-body .rounded-xl.border{
+  border-color:rgba(218,204,254,.22)!important;
+  background:linear-gradient(143deg,rgba(63,44,111,.55),rgba(31,26,75,.66))!important;
+  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+  border-radius:19px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.scimem-shell .scimem-body .rounded-xl.border:nth-of-type(3n+1){
+  background:linear-gradient(150deg,rgba(99,49,100,.49),rgba(43,27,90,.69))!important;
+}
+.scimem-shell .scimem-body .rounded-xl.border:nth-of-type(3n+2){
+  background:linear-gradient(145deg,rgba(65,90,82,.37),rgba(35,34,79,.67))!important;
+}
+.scimem-shell .scimem-section-intro{
+  padding:17px 16px 16px;
+  border:1px solid rgba(225,204,255,.27);
+  border-radius:19px;
+  background:linear-gradient(130deg,rgba(140,75,152,.44),rgba(67,50,153,.55));
+  backdrop-filter:blur(20px);
+}
+.scimem-shell .scimem-eyebrow{font-size:9px;font-weight:900;color:#d8ff9d;letter-spacing:.15em}
+.scimem-shell .scimem-section-intro h2{
+  color:#fff;font-size:21px;line-height:1.15;font-weight:850;letter-spacing:-.05em;margin-top:7px;
+}
+.scimem-shell .scimem-section-intro>p:last-child{color:#e3dafa;font-size:11px;line-height:1.65;margin-top:11px}
+.scimem-shell .scimem-handoff-modes{display:grid;gap:9px}
+.scimem-shell .scimem-choice{
+  text-align:left;display:flex;gap:12px;align-items:center;
+  padding:14px;border-radius:18px;
+  background:rgba(42,29,88,.68);border:1px solid rgba(219,202,255,.25);
+  color:#efecff;
+  transition:transform .17s ease,border-color .17s ease,background .17s ease;
+}
+.scimem-shell .scimem-choice:hover,
+.scimem-shell .scimem-choice.is-active{border-color:rgba(207,255,147,.73);background:rgba(100,70,163,.50);transform:translateY(-1px)}
+.scimem-shell .scimem-choice-icon{
+  width:45px;height:45px;display:grid;place-items:center;flex:none;
+  background:#caff94;color:#28165d;border-radius:15px;font-size:23px;font-weight:850;
+}
+.scimem-shell .scimem-choice:nth-child(2) .scimem-choice-icon{background:#e3bcff}
+.scimem-shell .scimem-choice span:last-child{display:flex;flex-direction:column;gap:5px}
+.scimem-shell .scimem-choice b{font-size:13px;font-weight:800}
+.scimem-shell .scimem-choice small{font-size:10px;color:#cbc4e5}
+.scimem-shell .scimem-handoff-hint{color:#c5bde1;font-size:11px;line-height:1.65}
+.scimem-shell .scimem-handoff-card{
+  border-color:rgba(205,247,178,.35)!important;
+  background:linear-gradient(140deg,rgba(46,64,81,.76),rgba(44,30,105,.80))!important;
+  box-shadow:0 20px 38px rgba(6,4,36,.22);
+  border-radius:21px!important;
+}
+.scimem-shell .scimem-drag-label{
+  flex:none;font-size:9px;color:#cfff9c;letter-spacing:.10em;font-weight:900;
+  border:1px solid rgba(214,255,171,.32);border-radius:100px;padding:7px;
+}
+.scimem-shell .scimem-draggable{
+  background:rgba(7,8,31,.65);
+  border-color:rgba(197,248,158,.46)!important;
+  border-radius:16px;color:#e7e5fa;
+  min-height:120px;
+  user-select:text;
+}
+.scimem-shell .scimem-draggable:hover{
+  border-color:#cbffa1!important;
+  box-shadow:inset 0 0 0 1px rgba(202,255,152,.12);
+}
+.scimem-shell footer[role=status]{
+  background:rgba(31,24,83,.96)!important;
+  backdrop-filter:blur(14px);
+  border-color:rgba(223,213,255,.3)!important;
+  color:#d6ffad!important;
+  overflow-wrap:anywhere;
+}
+@media(prefers-reduced-motion:reduce){
+  .scimem-shell *{transition:none!important;animation:none!important}
+}

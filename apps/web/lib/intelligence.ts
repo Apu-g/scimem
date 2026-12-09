@@ -1,6 +1,6 @@
 import { chatFast, embed, toVectorLiteral } from '@scimem/ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { estTokens } from './pipeline.js';
+import { estTokens } from './pipeline';
 
 export type KnowledgeKind = 'decision' | 'fact' | 'constraint' | 'todo';
 export type KnowledgeRelation = 'same' | 'supersedes' | 'conflicts' | 'unrelated';

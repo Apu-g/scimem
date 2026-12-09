@@ -21,10 +21,36 @@ function fakeDataTransfer() {
   return dt as unknown as DataTransfer & typeof dt;
 }
 
+describe('distinct portable handoff file names',()=>{
+  it('names a compressed brief and a complete README without altering the actual text',async()=>{
+    const dt=fakeDataTransfer();
+    const all='# Entire project README\n'+('Saved context and conversation line.\n'.repeat(250))+'FINAL_SOURCE_ENTRY';
+    setContextDragData(dt,all,'arkeye','full');
+    expect(dt.files[0]?.name).toBe('scimem-arkeye-full-project-readme.md');
+    expect(await dt.files[0]!.text()).toBe(all);
+    expect(dt.getData('text/plain')).toContain('FINAL_SOURCE_ENTRY');
+    expect(contextFilename('arkeye','compressed')).toBe('scimem-arkeye-compressed-handoff.md');
+  });
+});
+
 describe('contextFilename', () => {
   it('slugs the project name', () => {
     expect(contextFilename('My Project!')).toBe('scimem-my-project.md');
     expect(contextFilename('  ')).toBe('scimem-project.md');
+  });
+});
+
+describe('full-source handoff drag payload',()=>{
+  it('attaches all original source bytes even when the card shows only a short preview',async()=>{
+    const transcript='## Complete captured source transcripts\n'+
+      ('Earlier full conversation message, never trim.\n'.repeat(550))+
+      'UNIQUE_CONTEXT_AT_THE_END';
+    const dt=fakeDataTransfer();
+    setContextDragData(dt,transcript,'arkeye');
+    expect(dt.getData('text/plain')).toContain('UNIQUE_CONTEXT_AT_THE_END');
+    expect(dt.files).toHaveLength(1);
+    expect(await dt.files[0]!.text()).toBe(transcript);
+    expect(decodeURIComponent(dt.getData('DownloadURL'))).toContain('UNIQUE_CONTEXT_AT_THE_END');
   });
 });
 

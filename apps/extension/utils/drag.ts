@@ -1,10 +1,10 @@
 /** `scimem-<project>.md` — the name the chat shows for an attached context. */
-export function contextFilename(projectName: string): string {
+export function contextFilename(projectName: string, kind?: 'compressed'|'full'): string {
   const slug = projectName
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return `scimem-${slug || 'project'}.md`;
+  return `scimem-${slug || 'project'}${kind==='full'?'-full-project-readme':kind==='compressed'?'-compressed-handoff':''}.md`;
 }
 
 /**
@@ -15,8 +15,8 @@ export function contextFilename(projectName: string): string {
  * panel is its own document), so drop targets that only look at files still get
  * one; if neither file path is supported, the text drop is still there.
  */
-export function setContextDragData(dt: DataTransfer, text: string, projectName: string): void {
-  const filename = contextFilename(projectName);
+export function setContextDragData(dt: DataTransfer, text: string, projectName: string, kind?: 'compressed'|'full'): void {
+  const filename = contextFilename(projectName, kind);
 
   try {
     dt.items.add(new File([text], filename, { type: 'text/markdown' }));

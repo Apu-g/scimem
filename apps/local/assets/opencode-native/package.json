@@ -1,0 +1,10 @@
+{
+  "name": "scimem-opencode-native",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Native Scimem memory connection command and hidden context retrieval for OpenCode",
+  "exports": {
+    ".": "./index.mjs",
+    "./tui": "./tui.mjs"
+  }
+}

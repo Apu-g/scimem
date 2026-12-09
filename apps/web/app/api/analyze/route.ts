@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chatFast, chatAnswer } from '@scimem/ai';
+import { chatAnswer } from '@scimem/ai';
 import { authedClient } from '@/lib/supabase/auth';
 import { defaultProject, findProjectByName } from '@/lib/pipeline';
 import { buildAnalysisPrompt, toAnalysisResult, type AnalysisSource } from '@/lib/analysis';

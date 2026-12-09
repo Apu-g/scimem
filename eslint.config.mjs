@@ -7,6 +7,7 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
+      '**/out/**', // Next.js static exports
       '**/.next/**',
       '**/.wxt/**',
       '**/.output/**',

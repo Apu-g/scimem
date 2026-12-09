@@ -432,6 +432,15 @@ export default function Page() {
           </p>
         </div>
         <div className="flex items-center gap-3 text-sm text-zinc-400">
+          <a
+            href="http://127.0.0.1:4318/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open the separate local-memory cockpit (start with pnpm local:start)"
+            className="rounded-lg border border-emerald-700/60 bg-emerald-950/30 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-500 hover:bg-emerald-900/40"
+          >
+            Local memory cockpit ↗
+          </a>
           {session === 'user' && <span className="truncate">{user?.email}</span>}
           {session === 'user' && (
             <button onClick={doSignOut} className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs hover:bg-zinc-800">

@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>SCIMEM — Your local memory workspace</title>
+  <style>
+    :root { color-scheme:dark; --bg:#0a0c12; --surface:#131722; --surface2:#191f2c; --line:#2b3242; --muted:#8893a7; --ink:#ebf1fa; --mint:#8cf2cb; --blue:#7ba4ff; --warning:#efc77b; }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+    button,input,textarea{font:inherit} button{cursor:pointer} button:disabled{opacity:.5;cursor:not-allowed}
+    a{color:inherit} :focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+    .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+    aside{border-right:1px solid var(--line);padding:29px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:25px;background:#0d1018}
+    .brand{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;letter-spacing:.05em}
+    .mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #65c9a5;border-radius:12px;background:#14332b;color:#a4ffdd;font-size:23px;font-weight:900;box-shadow:0 0 26px #65c9a51b}
+    .mini{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .status{display:flex;align-items:center;gap:9px;color:#bee9d8;font-size:12px;padding:11px 12px;background:#153027;border:1px solid #275845;border-radius:9px}
+    .dot{width:7px;height:7px;border-radius:50%;background:#75f2bc;box-shadow:0 0 0 4px #75f2bc15}
+    nav{display:grid;gap:7px} nav a{text-decoration:none;color:#a8b2c3;font-size:13px;padding:12px;border-radius:9px;display:flex;align-items:center;gap:10px}
+    nav a:hover,nav a.active{background:#1b2730;color:var(--mint)} .navicon{width:18px;font-size:16px;text-align:center}
+    .aside-foot{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.7;border-top:1px solid var(--line);padding-top:20px}
+    .aside-foot strong{color:#b3f6d9} main{padding:32px clamp(18px,4vw,62px) 80px;max-width:1660px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:38px}
+    .topbar .identity{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:7px;font-size:11px;padding:7px 10px;border:1px solid #3d524b;color:#b8f4d6;background:#152720;border-radius:99px}
+    .hero{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px}
+    h1{font-size:clamp(34px,4vw,58px);line-height:1.05;letter-spacing:-.055em;font-weight:730;margin:12px 0 13px;max-width:730px}
+    h1 em{font-style:normal;color:var(--mint)}
+    .lead{margin:0;max-width:650px;color:#a1adbf;font-size:14px;line-height:1.75}
+    .project-edit{min-width:225px} input,textarea{background:#0c1019;border:1px solid #394252;color:var(--ink);border-radius:10px;display:block;width:100%;padding:11px 13px;font-size:13px;outline:none;transition:border-color .15s}
+    input:focus,textarea:focus{border-color:var(--mint)} textarea{resize:vertical;min-height:97px;line-height:1.55}
+    label.field{font-size:11px;color:#9aabc1;display:block;margin-bottom:8px;font-weight:600}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+    .metric{padding:18px 20px;border:1px solid var(--line);background:var(--surface);border-radius:14px}
+    .metric-number{font-size:32px;font-weight:700;letter-spacing:-.05em;margin:9px 0 2px}
+    .metric .desc{color:var(--muted);font-size:12px}
+    .panel{border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden}
+    .panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .panel-head strong{font-size:14px;letter-spacing:-.015em}.panel-head small{color:var(--muted);font-size:11px}
+    .panel-body{padding:20px}.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(310px,.85fr);gap:16px}
+    .stack{display:grid;gap:16px;align-content:start}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:9px;padding:12px 15px;font-size:12px;font-weight:760;letter-spacing:.01em;border:1px solid var(--line);background:#242c3c;color:#e8eefc}
+    .btn.primary{background:var(--mint);border-color:var(--mint);color:#092319}.btn:hover{filter:brightness(1.1)}.btn.small{padding:8px 11px;font-size:11px}
+    .controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+    .switches{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:14px}
+    .switch{font-size:11px;color:#c3cbda;display:flex;align-items:center;gap:7px;cursor:pointer}
+    .switch input{width:14px;height:14px;accent-color:#85e8c2;padding:0}
+    .notice{font-size:11px;color:#c6ad77;line-height:1.5;margin-top:13px}
+    .muted{color:var(--muted)} .inline{display:flex;gap:9px;align-items:center}
+    .pack{padding:16px;background:#0a1018;border:1px solid #2d3d49;border-radius:10px;min-height:120px;max-height:390px;overflow:auto;color:#d7e4f3;white-space:pre-wrap;word-break:break-word;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .answer{background:#172339;border:1px solid #344b72;color:#dfeaff;padding:15px;border-radius:10px;font-size:13px;line-height:1.65;margin-bottom:12px;white-space:pre-wrap}
+    .inspector{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;margin-top:16px}
+    .source-list{max-height:340px;overflow:auto;display:grid;gap:0}.source{display:grid;grid-template-columns:33px minmax(0,1fr);gap:8px;padding:13px 4px;border-bottom:1px solid #283140}
+    .source:last-child{border:0}.source-n{border:1px solid #445567;display:grid;place-items:center;font:11px monospace;border-radius:8px;height:28px;color:var(--mint)}
+    .source strong{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .source .meta{font-size:11px;color:var(--muted);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .source a{color:#9cb6fa;text-decoration:underline;text-underline-offset:3px}
+    #graph{width:100%;height:310px;background:radial-gradient(ellipse at 45% 48%,#16333260,transparent 58%),#101722;border-radius:10px;border:1px solid #2b3e49}
+    .command-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .command{background:#0d111b;padding:13px;border:1px solid #293142;border-radius:9px}
+    .command code{font-size:12px;color:#94f6cb;word-break:break-all}.command p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+    .full{width:100%}.foot{font-size:11px;color:#738198;margin-top:20px;line-height:1.6}
+    .install-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .install-card{border:1px solid #354252;background:linear-gradient(160deg,#1b2531,#111823 70%);border-radius:13px;padding:20px;display:flex;flex-direction:column;gap:13px;min-width:0}
+    .install-card:nth-child(2){background:linear-gradient(155deg,#1a2d29,#111823 70%)} .install-card:nth-child(3){background:linear-gradient(155deg,#28213c,#111823 70%)}
+    .install-symbol{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:#ffffff13;font-size:20px;color:var(--mint)}
+    .install-card h3{margin:0;font-size:19px;letter-spacing:-.035em}
+    .install-card p{margin:0;color:#a8b4c5;line-height:1.65;font-size:12px}
+    .install-card ol{margin:2px 0 0;padding-left:17px;display:grid;gap:7px;font-size:11px;color:#bbc5d1;line-height:1.45}
+    .install-card code{color:#a3f7d7;overflow-wrap:anywhere}
+    .install-card .btn{margin-top:auto}
+    .install-availability{font-size:10px;color:#9fb9aa;min-height:15px}
+    .pairing-strip{margin-top:18px;border:1px solid #426158;border-radius:12px;background:#10231e;padding:17px 20px;display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
+    .pairing-strip p{margin:6px 0 0;color:#b3c9c0;font-size:12px;line-height:1.6;max-width:670px}
+    .pair-code{font:800 19px/1.4 ui-monospace,monospace;letter-spacing:.18em;color:#9ff7d0;user-select:all}
+    .provider-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .library-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:18px}
+    .library-card{background:#111f2a;color:#e7f0f6;border:1px solid #344654;border-radius:12px;padding:17px;text-align:left;cursor:pointer}
+    .library-card strong{display:block;font-size:15px;margin-bottom:7px;overflow-wrap:anywhere}
+    .library-card span{display:block;font-size:11px;line-height:1.6;color:#a4b8c4}
+    .library-card.selected{border-color:#8cf2cb;background:#1a3535;box-shadow:inset 3px 0 0 #8cf2cb}
+    .library-browser{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.4fr);gap:14px}
+    .library-items{max-height:430px;overflow:auto;background:#0c131b;border:1px solid #2d3b49;border-radius:11px}
+    .library-item{border:0;border-bottom:1px solid #273441;background:none;color:#d7e4f3;display:block;text-align:left;width:100%;padding:13px}
+    .library-item:hover,.library-item.active{background:#1b3039}
+    .library-item strong{display:block;font-size:12px;margin-bottom:4px}
+    .library-item span{display:block;font-size:10px;color:#96a9b7}
+    .library-detail{border:1px solid #2d3b49;background:#0c131b;border-radius:11px;padding:16px;min-width:0}
+    .library-detail pre{font:12px/1.75 ui-monospace,monospace;white-space:pre-wrap;overflow:auto;max-height:440px;color:#cbdce7}
+    .library-detail h3{font-size:15px;margin:0 0 9px}
+    .library-detail .meta{font-size:11px;color:#9bb0bd;margin-bottom:12px}
+    .answer{font-size:14px;line-height:1.8}
+    .answer pre{font:13px/1.7 ui-monospace,monospace;padding:14px;border:1px solid #42627a;border-radius:9px;background:#0b1723;overflow:auto;white-space:pre-wrap}
+    .answer p{margin:8px 0}
+    .ask-mode{background:#101822;color:#e4edf7;border:1px solid #3a4657;border-radius:8px;padding:9px}
+    @media(max-width:900px){.library-browser{grid-template-columns:1fr}}
+    .provider-row{border:1px solid #334253;background:#0c131d;padding:15px;border-radius:11px;display:grid;gap:9px}
+    .provider-row h3{font-size:14px;margin:0}.provider-row small{color:var(--muted);line-height:1.4}
+    .provider-row input{min-width:0}
+    .provider-key-controls{display:flex;align-items:center;gap:8px}
+    .provider-key-controls input{flex:1;width:0}
+    .provider-connection{color:#8a9db5}
+    .provider-connection.verified{color:#8cf2cb}
+    .provider-connection.failed{color:#ffb2ba}
+    .provider-status{font-weight:600}
+    #contextPack[draggable=true]{cursor:grab;border-style:dashed;border-color:#568775}
+    #contextPack[draggable=true]:active{cursor:grabbing}
+    @media(max-width:1000px){.provider-grid{grid-template-columns:1fr}}
+    @media(max-width:1150px){.install-grid{grid-template-columns:1fr}.install-card{gap:10px}}
+    .busy{opacity:.7;pointer-events:none} #feedback{min-height:17px;color:var(--mint);font-size:12px}
+    @media(max-width:1150px){.grid,.inspector{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:780px){.app{display:block}aside{height:auto;position:static;padding:14px 18px;flex-direction:row;justify-content:space-between;align-items:center}aside nav,aside .aside-foot,aside .mini,aside .status{display:none}main{padding:24px 15px}.topbar{margin-bottom:20px}.command-grid{grid-template-columns:1fr}.metric{padding:14px}.metric-number{font-size:26px}}
+    /* SCIMEM / Memory Studio — jewel-glass design informed by layered editorial cards */
+    :root {
+      --bg:#100e28;--surface:rgba(36,30,74,.68);--surface2:rgba(46,38,90,.8);
+      --line:rgba(224,218,255,.19);--muted:#bbb5d5;--ink:#faf8ff;
+      --mint:#c3ff86;--blue:#96c9ff;--warning:#f7c68a;
+      color-scheme:dark;
+    }
+    html{scroll-padding-top:30px}
+    body{
+      min-width:320px;background:
+      radial-gradient(ellipse at 83% 4%,rgba(173,128,255,.26),transparent 39%),
+      radial-gradient(ellipse at 10% 46%,rgba(216,107,179,.15),transparent 43%),
+      radial-gradient(ellipse at 88% 88%,rgba(141,192,156,.13),transparent 38%),
+      #0d0b25;
+      color:var(--ink);
+      font-family:Inter,"Aptos","Segoe UI",system-ui,sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    .app{grid-template-columns:246px minmax(0,1fr)}
+    aside{
+      padding:27px 17px;background:linear-gradient(164deg,rgba(22,12,143,.98),rgba(30,17,97,.98) 62%,rgba(64,20,103,.97));
+      border-right:1px solid rgba(209,197,255,.22);
+      box-shadow:20px 0 65px rgba(7,5,33,.28);
+      gap:24px;z-index:5;
+    }
+    .brand{font-size:21px;letter-spacing:-.04em;font-weight:850}
+    .mark{width:42px;height:42px;border:1px solid rgba(225,216,255,.42);
+      background:linear-gradient(135deg,#d2ff81,#7fd9df);color:#23116b;
+      border-radius:15px;box-shadow:0 12px 26px rgba(4,4,48,.24);font-weight:900}
+    aside>.mini{font-size:9px;color:#c7c0ee;line-height:1.6;letter-spacing:.1em}
+    aside .status{background:rgba(196,255,158,.11);border-color:rgba(202,255,180,.22);color:#e2ffd1;border-radius:14px}
+    nav{gap:6px}
+    nav a{font-size:13px;font-weight:650;border:1px solid transparent;border-radius:14px;transition:all .2s ease;color:#dedaf7;padding:13px 12px}
+    nav a.active,nav a:hover,nav a:focus-visible{
+      background:rgba(255,255,255,.14);border-color:rgba(235,228,255,.21);color:white;
+      box-shadow:inset 3px 0 0 #c5ff8a;transform:translateX(2px)
+    }
+    .navicon{font-size:20px;width:22px;color:#baffee}
+    .aside-foot{color:#d0c8eb;border-color:rgba(255,255,255,.19)}
+    .aside-foot strong{color:#cfff9b}
+    main{width:100%;max-width:1550px;margin:auto;padding:30px clamp(22px,3vw,55px) 85px}
+    .topbar{margin-bottom:30px}
+    .topbar .identity{font-weight:750;letter-spacing:.15em;font-size:10px;color:#c8bee6}
+    .pill{border-radius:999px;background:rgba(172,255,177,.09);border:1px solid rgba(202,255,188,.24);color:#d1ffb4;backdrop-filter:blur(20px)}
+    .hero{position:relative;align-items:center;min-height:270px;gap:22px;margin-bottom:18px;
+      border-radius:30px;padding:32px clamp(24px,3.6vw,45px);overflow:hidden;
+      background:linear-gradient(115deg,rgba(78,45,142,.98),rgba(99,51,142,.84) 52%,rgba(62,61,143,.88));
+      border:1px solid rgba(233,209,255,.23);
+      box-shadow:0 26px 70px rgba(7,4,39,.29),inset 0 1px 0 rgba(255,255,255,.15);
+    }
+    .hero:before{content:'';position:absolute;width:420px;height:370px;border-radius:50%;top:-195px;right:12%;
+      background:rgba(219,164,255,.22);filter:blur(25px);pointer-events:none}
+    .hero>div:first-child{z-index:1;position:relative;max-width:620px}
+    .hero .mini{color:#d9d2fa;letter-spacing:.14em;font-weight:800}
+    h1{font-size:clamp(34px,3.7vw,60px);letter-spacing:-.055em;line-height:1.07;font-weight:840;margin:13px 0 15px}
+    h1 em{color:#d3ff91}
+    .lead{color:#e1dbf9;max-width:540px;font-size:13px;line-height:1.82}
+    .project-edit{z-index:2;min-width:175px;max-width:250px;align-self:flex-end}
+    .project-edit .field{color:#f4e6ff}
+    .project-edit input{background:rgba(22,13,60,.50);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px)}
+    .hero-studio{z-index:0;width:220px;min-width:220px;height:202px;position:relative;perspective:400px}
+    .studio-card{position:absolute;border-radius:21px;box-shadow:0 14px 33px rgba(29,10,74,.27);display:flex;align-items:flex-start;justify-content:space-between;padding:16px;font-weight:750}
+    .studio-card-back{background:#d49ac2;color:#61184d;width:115px;height:174px;top:11px;left:115px;transform:rotate(9deg)}
+    .studio-card-mid{background:#97af99;color:#204d3e;width:138px;height:183px;top:6px;left:68px;transform:rotate(-5deg)}
+    .studio-card-front{background:linear-gradient(165deg,#191096,#170c7e);border:1px solid rgba(255,255,255,.20);
+      width:155px;height:206px;top:-4px;left:10px;flex-direction:column;padding:13px;transform:rotate(-7deg);color:white}
+    .studio-top{font-size:12px;width:100%;display:flex;justify-content:space-between}
+    .studio-paper{width:100%;background:#f4e5ff;border-radius:13px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;padding:11px;color:#24106e}
+    .studio-paper strong{font-size:15px;line-height:1.1;letter-spacing:-.04em;margin-top:7px}
+    .studio-paper small{font-size:7px;color:#897aa8;margin-top:7px}
+    .studio-circle{border-radius:14px;background:#bafd5e;padding:7px;font-size:17px}
+    .studio-nav{width:100%;display:flex;justify-content:space-between;align-items:center;color:#eee9ff}
+    .studio-nav span{border-radius:50%;background:#be91ff;width:27px;height:27px;display:grid;place-items:center}
+    .studio-chip{position:absolute;bottom:12px;font-size:9px;background:#e4f8c4;padding:7px;border-radius:9px}
+    .quicklinks{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+    .quicklinks .mini{margin-left:auto}
+    .metrics{gap:14px;margin-bottom:25px}
+    .metric,.panel,.install-card,.library-card,.provider-row{
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      box-shadow:0 13px 35px rgba(5,3,33,.14),inset 0 1px 0 rgba(255,255,255,.08);
+      transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+    }
+    .metric:hover,.library-card:hover,.install-card:hover{transform:translateY(-3px);border-color:rgba(221,207,255,.42);
+      box-shadow:0 18px 38px rgba(7,3,39,.24)}
+    .metric{background:linear-gradient(145deg,rgba(48,32,112,.81),rgba(38,26,78,.76));border-radius:22px;padding:20px}
+    .metric:nth-child(1){background:linear-gradient(145deg,#25158bce,#38238ace)}
+    .metric:nth-child(2){background:linear-gradient(145deg,#7c285dcf,#51234ccf)}
+    .metric:nth-child(3){background:linear-gradient(145deg,#6851b5ca,#45368ace)}
+    .metric:nth-child(4){background:linear-gradient(145deg,#38594fc4,#254545ca)}
+    .metric .mini{color:#dcd4fb}.metric-number{font-size:36px;font-weight:830;color:white}
+    .metric .desc{color:#d1c8e6}
+    .panel{border-radius:24px;background:linear-gradient(150deg,rgba(38,30,80,.83),rgba(29,25,68,.86));
+      border:1px solid rgba(226,218,255,.20);scroll-margin-top:25px;overflow:hidden}
+    .panel-head{background:linear-gradient(90deg,rgba(174,140,255,.12),transparent 70%);padding:19px 23px}
+    .panel-head strong{font-size:16px;font-weight:780}
+    .panel-head small{color:#c2b9dd}
+    .panel-body{padding:23px}
+    .btn{background:rgba(255,255,255,.09);color:#f9f7ff;border-radius:13px;
+      border:1px solid rgba(228,218,255,.24);font-weight:760;transition:background .17s ease,transform .17s ease,box-shadow .17s ease}
+    .btn.primary{color:#241052;background:linear-gradient(110deg,#d0ff8a,#a9edbe);border-color:#d0ff8a;
+      box-shadow:0 8px 25px rgba(175,252,129,.14)}
+    .btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.11);box-shadow:0 11px 22px rgba(7,5,37,.20)}
+    input,textarea,.ask-mode,select{
+      border-radius:13px!important;background:rgba(14,11,48,.55)!important;
+      border:1px solid rgba(209,199,255,.28)!important;color:#f8f5ff!important;
+      font-size:13px!important;
+    }
+    input:focus,textarea:focus,select:focus{border-color:#cbf79e!important;box-shadow:0 0 0 3px rgba(202,249,166,.10);outline:none}
+    label.field{color:#cdc4ed;font-weight:700}
+    .install-card{background:linear-gradient(160deg,rgba(116,38,82,.65),rgba(54,29,75,.85) 75%);border-radius:22px;border-color:rgba(255,210,244,.23);padding:23px}
+    .install-card:nth-child(2){background:linear-gradient(150deg,rgba(80,61,161,.72),rgba(39,31,90,.91))}
+    .install-symbol{color:#eaffc5;background:rgba(255,255,255,.14);border-radius:15px}
+    .install-card p,.install-card ol{color:#e0d4ec}
+    .install-card code,.command code{color:#d1ffa2}
+    .pairing-strip{background:linear-gradient(120deg,rgba(70,50,134,.70),rgba(38,79,69,.46));border-radius:21px;border-color:rgba(210,220,255,.20)}
+    .pairing-strip p{color:#d4cdea}.pair-code{color:#caff9b}
+    .library-card{background:linear-gradient(155deg,rgba(69,48,126,.8),rgba(33,31,70,.9));
+      border-radius:18px;border-color:rgba(223,211,255,.2)}
+    .library-card.selected{border-color:#ceff9d;background:linear-gradient(150deg,rgba(49,66,88,.95),rgba(35,47,62,.9));box-shadow:inset 4px 0 0 #cbff9b}
+    .library-card span,.library-item span,.source .meta{color:#bdb4d9}
+    .library-items,.library-detail,.command,.provider-row,.pack{
+      background:rgba(18,14,47,.56);border-color:rgba(212,201,255,.2);border-radius:17px;
+    }
+    .library-item{border-color:rgba(214,200,255,.13)}.library-item:hover,.library-item.active{background:#47366b}
+    .provider-row{padding:18px;gap:11px}
+    .provider-row:nth-child(1){background:linear-gradient(150deg,rgba(84,64,145,.65),rgba(21,23,62,.7))}
+    .provider-row:nth-child(2){background:linear-gradient(150deg,rgba(106,48,99,.60),rgba(21,23,62,.7))}
+    .provider-row:nth-child(3){background:linear-gradient(150deg,rgba(52,88,81,.65),rgba(21,23,62,.7))}
+    .provider-row h3{font-size:16px}.provider-connection.verified{color:#cfff9b}
+    .answer{background:rgba(55,53,128,.4);border-color:rgba(191,185,255,.35);border-radius:17px}
+    .notice{color:#f6d4ae}.foot{color:#b3a9ce}
+    #graph{background:radial-gradient(ellipse at center,rgba(136,104,228,.22),transparent 68%),rgba(17,12,53,.8)}
+    #feedback{color:#c7ff94}
+    .handoff-panel{background:linear-gradient(148deg,rgba(80,49,133,.75),rgba(24,29,78,.9) 75%)}
+    .handoff-switch{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .handoff-tab{color:#e9e5ff;text-align:left;display:flex;align-items:center;gap:11px;cursor:pointer;
+      border:1px solid rgba(221,206,255,.23);border-radius:19px;padding:15px;
+      background:rgba(10,9,45,.29);transition:background .2s ease,transform .2s ease}
+    .handoff-tab:hover,.handoff-tab.active{background:rgba(194,166,255,.20);border-color:rgba(210,246,171,.62);transform:translateY(-2px)}
+    .handoff-tab-symbol{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;
+      font-size:22px;background:#d0f6a6;color:#2c2168}
+    #fullReadmeBtn .handoff-tab-symbol{background:#e6c3fb}
+    .handoff-tab span:last-child{display:flex;flex-direction:column;gap:4px}
+    .handoff-tab strong{font-size:13px}
+    .handoff-tab small{color:#cdc5e4;font-size:11px;line-height:1.5}
+    .drag-hint{display:flex;justify-content:space-between;color:#caff9b;letter-spacing:.12em;font-size:10px;
+      font-weight:800;margin:18px 3px 8px}
+    .pack{border:1px dashed rgba(201,238,175,.44);background:rgba(11,10,47,.66);color:#dedff5;padding:18px;
+      min-height:155px;max-height:420px}
+    [hidden]{display:none!important}
+    @media(max-width:1250px){.hero-studio{transform:scale(.8);margin-right:-15px}.hero{gap:8px}.project-edit{min-width:165px}}
+    @media(max-width:1080px){.hero-studio{display:none}.hero{justify-content:space-between}}
+    @media(max-width:900px){.handoff-switch{grid-template-columns:1fr}.hero{flex-wrap:wrap}.project-edit{max-width:none;align-self:auto;width:100%}}
+    @media(max-width:780px){
+      .app{display:block}aside{height:auto;position:relative;display:flex;flex-direction:column;align-items:stretch;
+        border-right:0;border-bottom:1px solid rgba(255,255,255,.21);gap:12px;padding:15px}
+      aside>.mini,aside .status,aside .aside-foot{display:none}
+      aside nav{display:flex;gap:8px;overflow:auto;max-width:100%;padding-bottom:5px;scrollbar-width:thin}
+      aside nav a{white-space:nowrap;flex:none;padding:8px 11px;font-size:12px}
+      aside nav a:hover{transform:none}
+      main{padding:18px 14px 70px}
+      .hero{padding:25px 19px;min-height:0;border-radius:23px}
+      .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .metric{padding:13px}.metric-number{font-size:29px}
+      .panel-body{padding:17px}.panel-head{padding:15px;flex-wrap:wrap}
+      .quicklinks .mini{display:none}.handoff-tab{padding:11px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="mark">S</span><span>SCIMEM</span></div>
+    <div class="mini">A little space for everything you remember</div>
+    <div class="status"><span class="dot"></span>Local engine running</div>
+    <nav aria-label="Primary navigation">
+      <a href="#overview" class="active"><span class="navicon">◈</span> Home</a>
+      <a href="#ask"><span class="navicon">⌕</span> Ask memory</a>
+      <a href="#handoff"><span class="navicon">⇗</span> Context handoff</a>
+      <a href="#library"><span class="navicon">▦</span> My projects</a>
+      <a href="#install"><span class="navicon">⊕</span> Connect devices</a>
+      <a href="#providers"><span class="navicon">✦</span> AI providers</a>
+      <a href="#more"><span class="navicon">···</span> More tools</a>
+    </nav>
+    <div class="aside-foot"><strong>Offline by default.</strong><br/>Sources and context live in your local SQLite file. Remote model calls require explicit toggles.</div>
+  </aside>
+  <main id="overview">
+    <div class="topbar">
+      <div class="identity"><span class="dot"></span><span>SCIMEM / LOCAL / CONTROL PLANE</span></div>
+      <span class="pill">● &nbsp; Loopback only · SQLite FTS5</span>
+    </div>
+    <div class="hero">
+      <div><div class="mini">YOUR PRIVATE MEMORY STUDIO</div>
+        <h1>Every idea, <em>right where</em><br/>you left it.</h1>
+        <p class="lead">Capture conversations, find the important detail, and take your knowledge to any AI agent. Your memory stays on this computer.</p>
+      </div>
+      <div class="hero-studio" aria-hidden="true">
+        <div class="studio-card studio-card-back"><span>Ideas</span><b>↗</b></div>
+        <div class="studio-card studio-card-mid"><span>Sources</span><b>⌕</b><div class="studio-chip">Always close</div></div>
+        <div class="studio-card studio-card-front"><div class="studio-top">Your memory <span>✦</span></div>
+          <div class="studio-paper"><div class="studio-circle">✳</div><strong>Everything<br/>connects.</strong><small>Saved once. Found anytime.</small></div>
+          <div class="studio-nav">⌂ <span>＋</span> ◉</div></div>
+      </div>
+      <div class="project-edit">
+        <label class="field" for="projectName">Active project</label>
+        <input id="projectName" list="projects" placeholder="Choose or type a project" value="" autocomplete="off"/>
+        <datalist id="projects"></datalist>
+      </div>
+    </div>
+    <div class="quicklinks"><a href="#ask" class="btn primary">Ask your memory <span>↗</span></a><a href="#handoff" class="btn">Create a handoff <span>⇗</span></a><span class="mini">Local-first · No account needed</span></div>
+    <section class="metrics" aria-label="Local memory totals">
+      <div class="metric"><div class="mini">Projects</div><div class="metric-number" id="metricProjects">—</div><div class="desc">Separate workspaces</div></div>
+      <div class="metric"><div class="mini">Sources</div><div class="metric-number" id="metricSources">—</div><div class="desc">Original material</div></div>
+      <div class="metric"><div class="mini">Chunks</div><div class="metric-number" id="metricChunks">—</div><div class="desc">FTS-indexed passages</div></div>
+      <div class="metric"><div class="mini">Vectors</div><div class="metric-number" id="metricVectors">—</div><div class="desc">Opt-in NVIDIA embeddings</div></div>
+    </section>
+    <div class="grid">
+      <section id="ask" class="panel">
+        <div class="panel-head"><strong>Ask Scimem</strong><small>Direct answers · project-aware</small></div>
+        <div class="panel-body">
+          <label class="field" for="question">Ask a question or request a command</label>
+          <textarea id="question" placeholder="Example: How do I connect and test an RPi camera? Give me the commands."></textarea>
+          <div class="notice">Answer mode uses the API keys you saved: OpenRouter answers first, Groq is the fallback, and NVIDIA improves retrieval when vectors exist. It sends your question and relevant cited excerpts to the selected provider. Choose Local evidence only to keep requests offline. When Saved sources only is enabled (the default), no matching captured evidence means no general-model answer. Disable it only if you explicitly want general technical guidance.</div>
+          <div class="switches">
+            <label class="switch" id="nvidiaAskWrap" hidden><input type="checkbox" id="nvidiaAsk"/> NVIDIA semantic search (remote query)</label>
+            <label class="switch" id="groqAskWrap" hidden><input type="checkbox" id="groqAsk"/> Groq query planner (remote query)</label>
+            <label class="switch" id="openrouterAskWrap" hidden><input type="checkbox" id="openrouterAsk"/> OpenRouter cited answer (remote evidence)</label>
+          </div>
+          <p class="foot">Advanced controls refine retrieval. The answer engine uses configured providers automatically in AI answer mode. Browser captures remain local unless NVIDIA embedding is explicitly enabled at capture.</p>
+          <div class="controls">
+            <div class="inline"><label class="field" for="askMode" style="margin:0">Response</label>
+              <select id="askMode" class="ask-mode"><option value="answer" selected>AI answer</option><option value="evidence">Local evidence only</option></select>
+              <label class="field" for="budget" style="margin:0">Context budget</label>
+              <select id="budget" style="background:#101822;color:#e4edf7;border:1px solid #3a4657;border-radius:8px;padding:9px">
+                <option value="1000">1,000 tokens</option><option value="2000" selected>2,000 tokens</option>
+                <option value="4000">4,000 tokens</option><option value="8000">8,000 tokens</option>
+              </select></div>
+            <button class="btn primary" id="askBtn">Get answer</button>
+          </div>
+          <div class="switches"><label class="switch"><input type="checkbox" id="savedOnly" checked/> Saved sources only (strict, no model knowledge)</label></div>
+          <div class="switches"><label class="switch"><input type="checkbox" id="enhanceHandoff" checked/> AI-condense the export, retaining source citations</label></div>
+        </div>
+      </section>
+      <section id="capture" class="panel">
+        <div class="panel-head"><strong>Capture an evidence source</strong><small>Project-scoped · deduplicated</small></div>
+        <div class="panel-body">
+          <label class="field" for="title">Source title</label>
+          <input id="title" placeholder="Architecture notes / Research / Chat extract"/>
+          <div style="height:14px"></div>
+          <label class="field" for="sourceUrl">Source URL (optional)</label>
+          <input id="sourceUrl" placeholder="https://…"/>
+          <div style="height:14px"></div>
+          <label class="field" for="content">Captured content</label>
+          <textarea id="content" placeholder="Paste a page extract, a decision record, or a complete conversation. The original text is retained." style="min-height:135px"></textarea>
+          <div class="switches"><label class="switch"><input type="checkbox" id="nvidiaCapture"/> Generate NVIDIA embeddings (remote)</label></div>
+          <div class="controls"><span class="muted" style="font-size:11px">Local save unless explicitly enabled</span><button class="btn" id="captureBtn">Save to memory &nbsp; ＋</button></div>
+          <p id="feedback" role="status"></p>
+        </div>
+      </section>
+    </div>
+    <section id="handoff" class="panel handoff-panel" style="margin-top:16px">
+      <div class="panel-head"><strong>Context handoff</strong><div class="inline"><small id="packStats">Retrieve a question to generate a cited context pack</small><button id="copyBtn" class="btn small" disabled>Copy pack</button><button id="downloadPackBtn" class="btn small" disabled>Download .md</button></div></div>
+      <div class="panel-body">
+        <div class="handoff-switch" role="group" aria-label="Handoff export format">
+          <button type="button" id="compactHandoffBtn" class="handoff-tab active" aria-pressed="true"><span class="handoff-tab-symbol">✧</span><span><strong>Compressed AI handoff</strong><small>Short, cited, and ready for another agent</small></span></button>
+          <button type="button" id="fullReadmeBtn" class="handoff-tab" aria-pressed="false"><span class="handoff-tab-symbol">▤</span><span><strong>Full Project README</strong><small>Every saved source in this project</small></span></button>
+        </div>
+        <p id="handoffExplainer" class="foot" style="margin-top:12px">Ask your question above to create a brief with relevant citations. Enable AI compression to analyze the selected evidence using your configured provider. Drag, copy, or download the Markdown file.</p>
+        <article id="remoteAnswer" class="answer" hidden aria-live="polite"></article>
+        <div class="drag-hint"><span>↗ DRAG TO ANOTHER APP</span><span>Markdown · .md</span></div>
+        <pre id="contextPack" class="pack" draggable="false" aria-label="Draggable full project or compressed Markdown file">No handoff yet. Ask a memory question above, or select Full Project README to export the entire project.</pre>
+        <div id="sourceRefs" class="foot"></div>
+      </div>
+    </section>
+    <section id="library" class="panel" style="margin-bottom:24px">
+      <div class="panel-head"><strong>Projects & captured knowledge</strong><small id="libraryCount">Browse the memory database</small></div>
+      <div class="panel-body">
+        <div id="projectCards" class="library-cards" aria-label="Saved projects"></div>
+        <div class="controls" style="margin-bottom:14px">
+          <strong id="libraryProjectLabel" style="font-size:14px">Choose a project</strong>
+          <input id="librarySourceSearch" placeholder="Search titles, pages and saved excerpts…" style="max-width:390px" aria-label="Filter captured sources"/>
+        </div>
+        <div class="library-browser">
+          <div id="libraryItems" class="library-items" aria-label="Captured sources"><p class="muted" style="padding:14px">Select a project to see its captured sources.</p></div>
+          <article id="libraryDetail" class="library-detail" aria-live="polite">
+            <h3>Source inspector</h3>
+            <p class="muted">Select a captured article, note or MCP session to read what Scimem actually stored, including provenance and original URL.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="install" class="panel" style="margin-bottom:24px">
+      <div class="panel-head"><strong>Install SCIMEM</strong><small>Two components · one shared local memory engine</small></div>
+      <div class="panel-body">
+        <div class="install-grid">
+          <article class="install-card">
+            <div class="install-symbol">▣</div>
+            <div class="mini">Browser / capture</div>
+            <h3>SCIMEM Chrome extension</h3>
+            <p>Scrape the active page into searchable text with its original URL, title, metadata and source provenance. Works with research sites and supported AI conversations.</p>
+            <ol>
+              <li>Download ZIP and extract into a permanent folder.</li>
+              <li>Open <code>chrome://extensions</code> → Developer mode → Load unpacked.</li>
+              <li>Choose the extracted folder containing <code>manifest.json</code>.</li>
+              <li>Open the extension and enter the pairing code below.</li>
+            </ol>
+            <button id="downloadExtension" class="btn primary full" disabled>Download extension ZIP</button>
+            <span id="extensionAvailability" class="install-availability">Checking build…</span>
+          </article>
+          <article class="install-card">
+            <div class="install-symbol">⌘</div>
+            <div class="mini">Developer / npm CLI</div>
+            <h3>Scimem command-line toolkit</h3>
+            <p>One install provides <code>scimem</code>, <code>scimem-mcp</code>, local search, capture/import, a dashboard and native connections for coding agents.</p>
+            <ol>
+              <li>Download the npm <code>.tgz</code> package and run <code>npm install --global /path/to/scimem-0.3.0.tgz</code>.</li>
+              <li>Run <code>scimem doctor</code>, <code>scimem start</code> and <code>scimem tools</code>.</li>
+              <li>Use <code>scimem connect opencode</code>, <code>scimem connect codex</code>, or <code>scimem connect claude</code> on installed clients.</li>
+              <li>Once the npm name is published, replace the tarball path with <code>npm install --global scimem</code>.</li>
+            </ol>
+            <button id="downloadNpm" class="btn full" disabled>Download npm package (.tgz)</button>
+            <span id="npmAvailability" class="install-availability">Checking build…</span>
+          </article>
+        </div>
+        <div class="pairing-strip">
+          <div>
+            <div class="mini" style="color:#91edc7">Secure local pairing</div>
+            <strong style="font-size:15px">Connect the downloaded extension to this memory engine</strong>
+            <p>This code is for the Chrome extension only. If capture fails with HTTP 401, reload SCIMEM Local in chrome://extensions, open its side panel, choose Repair pairing, and enter a newly generated code here. Your saved data is retained. Generate a separate MCP code below for your AI agent. Each code expires in 5 minutes and is single-use.</p>
+          </div>
+          <div class="inline" style="flex-wrap:wrap;align-items:center">
+            <span id="pairCodeOutput" class="pair-code" aria-live="polite">········</span>
+            <button id="generatePairBtn" class="btn primary small">Generate Extension pairing code</button>
+          </div>
+        </div>
+        <div class="pairing-strip" style="margin-top:16px">
+          <div style="flex:1;min-width:260px">
+            <div class="mini" style="color:#91edc7">Connect an AI CLI</div>
+            <strong>Pair your AI agent with one command and one code</strong>
+            <p>First run <code>scimem start</code>, pair this AI client with its dashboard code, then select a saved dataset in the client. OpenCode supports <code>/scimem connect arkeye</code>, <code>/scimem status</code>, and <code>/scimem disconnect</code> as native commands. Codex / Claude use the matching Scimem MCP tools. No separate MCP download is needed.</p>
+            <label class="field" for="clientPicker">Target client</label>
+            <select id="clientPicker" style="background:#101822;color:#e4edf7;border:1px solid #3a4657;border-radius:8px;padding:9px;width:100%;max-width:290px">
+              <option value="opencode">OpenCode</option><option value="codex">Codex CLI</option><option value="claude">Claude Code</option><option value="custom">Other MCP-compatible agent</option>
+            </select>
+            <input id="customAgentId" placeholder="Agent ID, e.g. cursor" style="display:none;width:100%;max-width:290px;background:#101822;color:#e4edf7;border:1px solid #3a4657;border-radius:8px;padding:9px;margin-top:9px" aria-label="Custom MCP agent name"/>
+            <pre id="cliConnectCode" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#101822;color:#b7fad4;padding:12px;border-radius:8px;margin-top:12px"></pre>
+            <button id="copyCliConnect" class="btn small">Copy setup command</button>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px">
+              <span id="mcpCodeOutput" class="pair-code" aria-live="polite">········</span>
+              <button id="generateMcpCode" class="btn primary small">Generate MCP connection code</button>
+            </div>
+            <p class="foot">Run the setup command in a terminal. Paste this one-use eight-character code when prompted. The agent can access your saved memory only while this local Scimem server is running.</p>
+            <p style="margin-top:10px">Restart the AI client, run <code>scimem init &lt;project-name&gt;</code> in a coding folder, then use <code>scimem_answer_saved</code> to answer only from captured sources. You can add new MCP tools in <code>apps/local/src/mcp.ts</code>.</p>
+          </div>
+        </div>
+        <p id="installerFeedback" class="foot" role="status">Downloads require Node.js 26+ for the local engine and MCP, plus Chrome/Chromium for the extension. If a build is unavailable, run <code>pnpm local:build</code> from the source repository, then refresh.</p>
+      </div>
+    </section>
+    <section id="more" class="panel" style="margin-top:16px">
+      <div class="panel-head"><strong>Find a saved source by ID</strong><small>Search every local project without switching first</small></div>
+      <div class="panel-body">
+        <label class="field" for="sourceIdLookup">Source ID from MCP save confirmation</label>
+        <div class="controls"><input id="sourceIdLookup" spellcheck="false" placeholder="Paste source UUID" style="max-width:480px;flex:1"/>
+          <button id="locateSourceBtn" class="btn">Find source</button>
+          <button id="copyLocatedBtn" class="btn primary" disabled>Copy into selected project</button></div>
+        <p class="foot" id="locatedSourceResult" role="status">Find which project holds a saved record; copying preserves the original.</p>
+      </div>
+    </section>
+    <section id="providers" class="panel" style="margin-top:16px">
+      <div class="panel-head"><strong>Optional AI providers</strong><small>Local key management · opt-in usage</small></div>
+      <div class="panel-body">
+        <p class="foot" style="margin:0 0 16px">Add your own keys to enable additional agents. Keys stay in the owner-only SCIMEM configuration file on this computer. Click View to reveal your dashboard-saved key briefly; provider status and handoff exports never contain keys. Locally stored keys are protected by filesystem permissions, not encryption at rest.</p>
+        <div class="provider-grid">
+          <div class="provider-row" data-provider="nvidia">
+            <h3>NVIDIA NIM</h3><small>Optional semantic search · embeddings</small>
+            <label class="field" for="nvidiaKey">Stored API key</label>
+            <div class="inline provider-key-controls"><input id="nvidiaKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your NVIDIA key"/><button class="btn small provider-view" type="button">View</button></div>
+            <small class="provider-status" aria-live="polite">Not configured</small>
+            <small class="provider-connection" aria-live="polite">Connection not tested</small>
+            <div class="inline"><button class="btn small provider-save">Save / update</button><button class="btn small provider-test">Test connection</button><button class="btn small provider-remove">Remove</button></div>
+          </div>
+          <div class="provider-row" data-provider="groq">
+            <h3>Groq</h3><small>Optional question planning · context analysis</small>
+            <label class="field" for="groqKey">Stored API key</label>
+            <div class="inline provider-key-controls"><input id="groqKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Groq key"/><button class="btn small provider-view" type="button">View</button></div>
+            <small class="provider-status" aria-live="polite">Not configured</small>
+            <small class="provider-connection" aria-live="polite">Connection not tested</small>
+            <div class="inline"><button class="btn small provider-save">Save / update</button><button class="btn small provider-test">Test connection</button><button class="btn small provider-remove">Remove</button></div>
+          </div>
+          <div class="provider-row" data-provider="openrouter">
+            <h3>OpenRouter</h3><small>Optional cited answers · context analysis</small>
+            <label class="field" for="openrouterKey">Stored API key</label>
+            <div class="inline provider-key-controls"><input id="openrouterKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your OpenRouter key"/><button class="btn small provider-view" type="button">View</button></div>
+            <small class="provider-status" aria-live="polite">Not configured</small>
+            <small class="provider-connection" aria-live="polite">Connection not tested</small>
+            <div class="inline"><button class="btn small provider-save">Save / update</button><button class="btn small provider-test">Test connection</button><button class="btn small provider-remove">Remove</button></div>
+          </div>
+        </div>
+        <p class="foot" id="providerFeedback" role="status">Models can be overridden for the daemon using NVIDIA_EMBED_MODEL, GROQ_MODEL, and OPENROUTER_MODEL.</p>
+      </div>
+    </section>
+    <div class="inspector" id="trace">
+      <section class="panel">
+        <div class="panel-head"><strong>Source timeline</strong><button id="refreshBtn" class="btn small">Refresh</button></div>
+        <div class="panel-body"><div id="sourceList" class="source-list"><span class="muted">Nothing captured yet.</span></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><strong>Evidence relationships</strong><small>Project ↔ original sources</small></div>
+        <div class="panel-body"><svg id="graph" viewBox="0 0 540 310" role="img" aria-label="Project and source relationships"><text x="270" y="160" fill="#8893a7" text-anchor="middle" font-size="13">Save sources to populate this graph</text></svg></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(() => {
+  const TOKEN=__SCIMEM_LOCAL_TOKEN__;
+  const byId=id=>document.getElementById(id);
+  const project=()=>byId('projectName').value.trim();
+  const api=async(path,method='GET',payload)=> {
+    const res=await fetch('/api/v1/'+path,{method,headers:{Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'},
+      ...(payload===undefined?{}:{body:JSON.stringify(payload)})});
+    const value=await res.json();
+    if(!res.ok)throw new Error(value.error||'Request failed ('+res.status+')');
+    return value;
+  };
+  const setFeedback=(text,error=false)=>{byId('feedback').textContent=text;byId('feedback').style.color=error?'#ff9ca3':'#8cf2cb';};
+  const setBusy=(id,busy)=>{byId(id).disabled=busy;};
+  const empty=(node)=>{while(node.firstChild)node.removeChild(node.firstChild);};
+  let librarySources=[];
+  let libraryProjects=[];
+  let selectedLibraryId='';
+  let handoffMode='compressed';
+  let compressedExport='';
+  let fullReadmeExport='';
+  let compressedInfo='';
+  function activeExport(){return handoffMode==='full'?fullReadmeExport:compressedExport;}
+  function exportFilename(){
+    const slug=project().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
+    return 'scimem-'+slug+(handoffMode==='full'?'-full-project-readme':'-compressed-handoff')+'.md';
+  }
+  function paintExport(){
+    const text=activeExport();
+    byId('compactHandoffBtn').classList.toggle('active',handoffMode==='compressed');
+    byId('fullReadmeBtn').classList.toggle('active',handoffMode==='full');
+    byId('compactHandoffBtn').setAttribute('aria-pressed',String(handoffMode==='compressed'));
+    byId('fullReadmeBtn').setAttribute('aria-pressed',String(handoffMode==='full'));
+    byId('handoffExplainer').textContent=handoffMode==='full'
+      ?'Full Project README includes EVERY saved source and complete captured text from this project, without a retrieval limit. This file can be large. Text absent from the original capture cannot be recovered.'
+      :'Compressed handoff stays inside the selected context budget and focuses on relevant evidence. Enable AI-condense to have your configured model distill the context with citations. No full transcripts are appended to this shorter file.';
+    byId('contextPack').textContent=text
+      ?text.slice(0,3500)+(text.length>3500?'\n\n… Preview only — drag, copy or download includes the complete selected Markdown file.':'')
+      :(handoffMode==='full'?'Choose Full Project README to load every saved source.':'Ask a question in Ask Scimem to create a concise handoff.');
+    byId('contextPack').draggable=Boolean(text);
+    byId('copyBtn').disabled=!text;byId('downloadPackBtn').disabled=!text;
+    byId('copyBtn').dataset.pack=text;byId('downloadPackBtn').dataset.pack=text;
+    byId('copyBtn').textContent='Copy .md';
+    byId('packStats').textContent=text?(new Blob([text]).size/1024).toFixed(1)+' KB · '+(handoffMode==='full'?'Full project README':'Compressed handoff')
+      :(handoffMode==='full'?'Full-project snapshot':'Ask a question to create a short context');
+    if(handoffMode==='compressed' && compressedInfo)byId('sourceRefs').textContent=compressedInfo;
+    else if(handoffMode==='full')byId('sourceRefs').textContent='All saved material from '+project()+', including original sources and citations. API keys are redacted.';
+  }
+  document.querySelectorAll('aside nav a').forEach(link=>{
+    link.addEventListener('click',()=>{
+      document.querySelectorAll('aside nav a').forEach(item=>item.classList.toggle('active',item===link));
+    });
+  });
+  byId('compactHandoffBtn').addEventListener('click',()=>{
+    handoffMode='compressed';paintExport();
+  });
+  byId('fullReadmeBtn').addEventListener('click',async()=>{
+    if(!project()){byId('sourceRefs').textContent='Choose a project first.';return;}
+    handoffMode='full';paintExport();
+    if(fullReadmeExport)return;
+    const selected=project();
+    byId('contextPack').textContent='Preparing the complete local project README…';
+    byId('fullReadmeBtn').disabled=true;
+    try{
+      const result=await api('export/project?project='+encodeURIComponent(selected));
+      if(project()!==selected)return;
+      fullReadmeExport=result.markdown;paintExport();
+    }catch(e){byId('contextPack').textContent='Unable to read project: '+e.message;}
+    finally{byId('fullReadmeBtn').disabled=false;}
+  });
+
+
+  function renderProjects(items){
+    const list=byId('projectCards');empty(list);
+    byId('libraryCount').textContent=items.length+' local project(s)';
+    if(!items.length)list.textContent='No projects yet. Choose a name and capture a page to create one.';
+    items.forEach(item=>{
+      const button=document.createElement('button');button.type='button';
+      button.className='library-card'+(item.name.toLowerCase()===project().toLowerCase()?' selected':'');
+      const name=document.createElement('strong');name.textContent=item.name;
+      const count=document.createElement('span');count.textContent=item.sourceCount+' saved source(s) · '+item.totalCharacters.toLocaleString()+' characters';
+      const kinds=document.createElement('span');kinds.textContent=(item.platforms||[]).join(' / ')||'Empty project';
+      const recent=document.createElement('span');
+      recent.textContent=item.lastCapturedAt?'Last capture: '+new Date(item.lastCapturedAt).toLocaleString():'No captures yet';
+      button.append(name,count,kinds,recent);
+      button.addEventListener('click',()=>{
+        byId('projectName').value=item.name;
+        selectedLibraryId='';byId('librarySourceSearch').value='';
+        byId('projectName').dispatchEvent(new Event('change'));
+      });
+      list.append(button);
+    });
+  }
+
+  function drawLibraryItems(){
+    const list=byId('libraryItems');empty(list);
+    const needle=byId('librarySourceSearch').value.trim().toLowerCase();
+    const filtered=librarySources.filter(source=>
+      [source.title,source.platform,source.url,source.preview].some(v=>String(v||'').toLowerCase().includes(needle)));
+    byId('libraryProjectLabel').textContent=project()+' · '+filtered.length+' source(s)'+(needle?' matching':'');
+    if(!filtered.length){list.textContent='No matching captured sources for this project.';return;}
+    filtered.slice(0,200).forEach(source=>{
+      const button=document.createElement('button');button.type='button';
+      button.className='library-item'+(source.id===selectedLibraryId?' active':'');
+      const title=document.createElement('strong');title.textContent=source.title;
+      const meta=document.createElement('span');meta.textContent=source.platform+' · '+new Date(source.capturedAt).toLocaleString();
+      const snippet=document.createElement('span');snippet.textContent=(source.preview||'').replace(/\s+/g,' ').slice(0,135);
+      button.append(title,meta,snippet);
+      button.addEventListener('click',()=>void openLibrarySource(source.id));
+      list.append(button);
+    });
+  }
+
+  async function openLibrarySource(sourceId){
+    const selected=project();selectedLibraryId=sourceId;drawLibraryItems();
+    const panel=byId('libraryDetail');panel.textContent='Loading captured content…';
+    try{
+      const {source}=await api('source?project='+encodeURIComponent(selected)+'&id='+encodeURIComponent(sourceId));
+      if(project()!==selected||selectedLibraryId!==sourceId)return;
+      empty(panel);
+      const title=document.createElement('h3');title.textContent=source.title;
+      const meta=document.createElement('div');meta.className='meta';
+      meta.textContent=source.platform+' · '+new Date(source.capturedAt).toLocaleString()+' · Source ID '+source.id;
+      panel.append(title,meta);
+      if(source.url&&/^https?:\/\//i.test(source.url)){
+        const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
+        link.textContent='Open original source';panel.append(link);
+      }
+      const content=document.createElement('pre');content.textContent=source.content;panel.append(content);
+    }catch(error){panel.textContent='Could not load source: '+error.message;}
+  }
+
+  function renderAnswer(answer,engine){
+    const panel=byId('remoteAnswer');empty(panel);panel.hidden=!answer;
+    if(!answer)return;
+    const tag=document.createElement('div');tag.className='mini';tag.style.marginBottom='12px';
+    tag.textContent='Direct answer · '+engine.replace('remote-','');panel.append(tag);
+    const blocks=answer.split(/(```[\s\S]*?```)/g);
+    blocks.forEach(block=>{
+      if(!block.trim())return;
+      const isCode=block.startsWith('```');
+      const node=document.createElement(isCode?'pre':'p');
+      node.textContent=isCode?block.replace(/^```[^\n]*\n?/,'').replace(/\n?```$/,''):block;
+      panel.append(node);
+    });
+  }
+  byId('librarySourceSearch').addEventListener('input',drawLibraryItems);
+
+  async function refresh(){
+    try{
+      const [stats,projects,capabilities]=await Promise.all([api('stats'),api('projects'),api('capabilities')]);
+      byId('metricProjects').textContent=stats.projects;
+      byId('metricSources').textContent=stats.sources;
+      byId('metricChunks').textContent=stats.chunks;
+      byId('metricVectors').textContent=stats.embeddings;
+      const nvidiaAvailable=capabilities.semanticSearch.configured===true;
+      byId('nvidiaAskWrap').hidden=!nvidiaAvailable;
+      for(const provider of ['nvidia','groq','openrouter']) {
+        const info=capabilities.providers?.[provider];
+        const toggle=byId(provider+'AskWrap');
+        if(toggle){toggle.hidden=!info?.configured;if(!info?.configured)byId(provider+'Ask').checked=false;}
+        const row=document.querySelector('[data-provider="'+provider+'"]');
+        if(row){
+          row.querySelector('.provider-status').textContent=info?.configured
+            ?(info.source==='dashboard'?'Key saved securely':'Environment key configured')+' · '+info.model
+            :'No API key configured';
+          row.querySelector('.provider-view').disabled=info?.source!=='dashboard';
+          const field=row.querySelector('input');
+          if(field.type!=='text')field.placeholder=info?.source==='dashboard'
+            ?'••••••••  Saved — click View to inspect'
+            :info?.configured?'Environment key configured':'Paste a key to get started';
+        }
+      }
+      byId('nvidiaCapture').disabled=!nvidiaAvailable;
+      byId('nvidiaCapture').checked=nvidiaAvailable?byId('nvidiaCapture').checked:false;
+      byId('nvidiaCapture').parentElement.title=nvidiaAvailable?'Sends captured source text to NVIDIA for embeddings':'NVIDIA_API_KEY is not configured in the local SCIMEM process';
+      byId('nvidiaCapture').parentElement.lastChild.textContent=nvidiaAvailable?' Generate NVIDIA embeddings (remote)':' NVIDIA embeddings unavailable (set NVIDIA_API_KEY)';
+      const datalist=byId('projects');empty(datalist);
+      projects.projects.forEach(p=>{const option=document.createElement('option');option.value=p.name;datalist.append(option);});
+      if(!project()&&projects.projects[0])byId('projectName').value=projects.projects[0].name;
+      libraryProjects=projects.projects;
+      renderProjects(libraryProjects);
+      await loadTrace();
+    }catch(e){setFeedback(e.message,true);}
+  }
+  async function loadTrace(){
+    if(!project())return;
+    const [result,graph]=await Promise.all([
+      api('trace?project='+encodeURIComponent(project())),
+      api('graph?project='+encodeURIComponent(project()))
+    ]);
+    librarySources=result.sources;selectedLibraryId='';
+    drawLibraryItems();
+    const detail=byId('libraryDetail');detail.textContent='Select a source to read its captured content.';
+    const list=byId('sourceList');empty(list);
+    if(!result.sources.length)list.textContent='No captured sources in this project.';
+    result.sources.slice(0,60).forEach((source,i)=>{
+      const item=document.createElement('div');item.className='source';
+      const index=document.createElement('span');index.className='source-n';index.textContent=String(i+1).padStart(2,'0');
+      const detail=document.createElement('div');detail.style.minWidth='0';
+      const title=document.createElement('strong');title.textContent=source.title;
+      const meta=document.createElement('div');meta.className='meta';
+      meta.textContent=source.platform+' · '+new Date(source.capturedAt).toLocaleString();
+      detail.append(title,meta);
+      if(source.url&&/^https?:\/\//i.test(source.url)){
+        const link=document.createElement('a');link.textContent='Open original URL';link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.style.fontSize='11px';detail.append(link);
+      }
+      item.append(index,detail);list.append(item);
+    });
+    drawGraph(graph.sources.slice(0,12));
+  }
+  function drawGraph(sources){
+    const graph=byId('graph');empty(graph);
+    const ns='http://www.w3.org/2000/svg';
+    function element(tag,attrs,parent=graph){
+      const el=document.createElementNS(ns,tag);
+      Object.keys(attrs).forEach(key=>el.setAttribute(key,String(attrs[key])));
+      parent.append(el);return el;
+    }
+    const cx=270,cy=155;
+    sources.forEach((source,i)=>{
+      const theta=2*Math.PI*i/Math.max(sources.length,1)-Math.PI/2;
+      const x=cx+195*Math.cos(theta),y=cy+107*Math.sin(theta);
+      element('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#447a75','stroke-opacity':.64,'stroke-width':1.3});
+      element('circle',{cx:x,cy:y,r:14,fill:'#1a4b43',stroke:'#8cf2cb','stroke-width':1.3});
+      const label=element('text',{x,y:y+28,'text-anchor':'middle','font-size':10,fill:'#9eb2c6'});
+      label.textContent=source.title.length>23?source.title.slice(0,21)+'…':source.title;
+    });
+    element('circle',{cx,cy,r:41,fill:'#203e3a',stroke:'#8cf2cb','stroke-width':2});
+    const text=element('text',{x:cx,y:cy+4,'text-anchor':'middle','font-size':12,fill:'#c7ffe9','font-weight':700});
+    text.textContent=project().slice(0,11);
+  }
+  const installers = {
+    extension:{button:'downloadExtension',availability:'extensionAvailability',file:'scimem-extension.zip'},
+    npm:{button:'downloadNpm',availability:'npmAvailability',file:'scimem-0.3.0.tgz'},
+  };
+  const cliCommands={
+    opencode:'scimem connect opencode',
+    codex:'scimem connect codex',
+    claude:'scimem connect claude',
+  };
+  function selectedMcpClient(){
+    return byId('clientPicker').value==='custom'?byId('customAgentId').value.trim():byId('clientPicker').value;
+  }
+  function updateCliConnect(){
+    const custom=byId('clientPicker').value==='custom';
+    byId('customAgentId').style.display=custom?'block':'none';
+    const client=selectedMcpClient();
+    byId('cliConnectCode').textContent=custom?'scimem pair '+(client||'<agent-id>'):(cliCommands[client]||cliCommands.opencode);
+    byId('mcpCodeOutput').textContent='········';
+  }
+  byId('clientPicker').addEventListener('change',updateCliConnect);
+  byId('customAgentId').addEventListener('input',updateCliConnect);
+  byId('generateMcpCode').addEventListener('click',async()=>{
+    const client=selectedMcpClient();
+    if(!/^[a-z][a-z0-9_-]{0,39}$/.test(client)){
+      byId('installerFeedback').textContent='Use a lowercase agent ID beginning with a letter (letters, digits, _ or -).';
+      return;
+    }
+    const button=byId('generateMcpCode');button.disabled=true;
+    try{
+      const result=await api('pair/mcp/start','POST',{client});
+      byId('mcpCodeOutput').textContent=result.code;
+      byId('installerFeedback').textContent='MCP code created for '+client+'. Run the shown command, then paste this code when asked. Expires in 5 minutes and works once.';
+    }catch(error){byId('installerFeedback').textContent='MCP pairing code failed: '+error.message;}
+    finally{button.disabled=false;}
+  });
+  byId('copyCliConnect').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(byId('cliConnectCode').textContent);byId('installerFeedback').textContent='MCP registration command copied. Paste it in your terminal after installing Scimem.';}
+    catch{byId('installerFeedback').textContent='Clipboard unavailable; select and copy the command above.';}
+  });
+  updateCliConnect();
+  async function refreshInstallers(){
+    try{
+      const response=await api('packages');
+      response.packages.forEach(item=>{
+        const control=installers[item.id];if(!control)return;
+        const installed=item.installed===true&&!item.ready;
+        byId(control.button).disabled=!item.ready;
+        if(installed)byId(control.button).textContent=item.id==='npm'?'Scimem runtime installed':'MCP already installed';
+        byId(control.availability).textContent=installed
+          ? (item.id==='npm'?'Running from a packaged Scimem installation. Use the CLI and copy an MCP command below.':'Already installed · this MCP server starts the local browser bridge')
+          : item.ready
+            ? 'Ready · '+(item.bytes/1024).toFixed(0)+' KB · generated from this source build'
+            : 'Not built · run pnpm local:build, then refresh';
+      });
+    }catch(e){byId('installerFeedback').textContent='Unable to check installers: '+e.message;}
+  }
+  async function downloadPackage(id){
+    const control=installers[id];if(!control)return;
+    const button=byId(control.button);
+    button.disabled=true;
+    const oldLabel=button.textContent;
+    button.textContent='Preparing download…';
+    try{
+      const res=await fetch('/api/v1/packages/'+id,{headers:{Authorization:'Bearer '+TOKEN}});
+      if(!res.ok){
+        const error=await res.json().catch(()=>({}));
+        throw Error(error.error||'Download failed (HTTP '+res.status+')');
+      }
+      const blob=await res.blob();
+      if(blob.size<100)throw Error('Invalid package: downloaded file is empty');
+      const url=URL.createObjectURL(blob);
+      try{
+        const a=document.createElement('a');
+        a.href=url;a.download=control.file;
+        document.body.append(a);a.click();a.remove();
+      }finally{setTimeout(()=>URL.revokeObjectURL(url),2000);}
+      byId('installerFeedback').textContent=control.file+' downloaded. Follow the installation steps on its card.';
+    }catch(e){byId('installerFeedback').textContent=e.message;}
+    finally{button.disabled=false;button.textContent=oldLabel;}
+  }
+  Object.keys(installers).forEach(id=>{
+    byId(installers[id].button).addEventListener('click',()=>downloadPackage(id));
+  });
+  byId('generatePairBtn').addEventListener('click',async()=>{
+    const button=byId('generatePairBtn');button.disabled=true;
+    try{
+      const result=await api('pair/start','POST',{});
+      byId('pairCodeOutput').textContent=result.code;
+      byId('installerFeedback').textContent='New one-time pairing code generated. Enter it into the extension before it expires in 5 minutes.';
+    }catch(e){byId('installerFeedback').textContent='Could not create code: '+e.message;}
+    finally{button.disabled=false;}
+  });
+
+  byId('captureBtn').addEventListener('click',async()=>{
+    if(!project()||!byId('title').value.trim()||!byId('content').value.trim()){
+      setFeedback('Enter project, title and content.',true);return;
+    }
+    setBusy('captureBtn',true);setFeedback('Indexing locally…');
+    try{
+      const result=await api('capture','POST',{
+        project:project(),title:byId('title').value.trim(),url:byId('sourceUrl').value.trim()||undefined,
+        content:byId('content').value,platform:'dashboard',remoteNvidia:byId('nvidiaCapture').checked,
+      });
+      setFeedback((result.deduped?'Existing source reused':'Saved '+result.chunks+' indexed passage(s)')+
+        ' · Project: '+result.project+' · Source ID: '+result.sourceId+
+        (result.embedded?' · '+result.embedded+' embeddings.':''));
+      if(result.warnings.length)setFeedback(result.warnings.join('; '),true);
+      byId('content').value='';
+      fullReadmeExport='';
+      if(handoffMode==='full')paintExport();
+      await refresh();
+    }catch(e){setFeedback(e.message,true);}
+    finally{setBusy('captureBtn',false);}
+  });
+  byId('askBtn').addEventListener('click',async()=>{
+    const question=byId('question').value.trim();
+    if(!project()||!question){setFeedback('Select a project and enter a question.',true);return;}
+    setBusy('askBtn',true);
+    byId('contextPack').textContent='Retrieving local evidence…';
+    byId('packStats').textContent='Searching this project';
+    byId('sourceRefs').textContent='';
+    byId('copyBtn').disabled=true;byId('downloadPackBtn').disabled=true;
+    byId('copyBtn').textContent='Copy pack';
+    byId('contextPack').draggable=false;
+    renderAnswer(null,'');
+    byId('askBtn').textContent='Processing…';
+    compressedExport='';
+    try{
+      const result=await api('ask','POST',{
+        project:project(),question,budget:Number(byId('budget').value),
+        remoteNvidia:byId('nvidiaAsk').checked,
+        remoteGroq:byId('groqAsk').checked,
+        remoteOpenRouter:byId('openrouterAsk').checked,
+        responseMode:byId('askMode').value,
+        requireEvidence:byId('savedOnly').checked,
+        enhanceHandoff:byId('enhanceHandoff').checked,
+      });
+      compressedExport=result.compactHandoffMarkdown||result.pack.markdown;
+      handoffMode='compressed';
+      paintExport();
+      renderAnswer(result.answer,result.answerMode);
+      compressedInfo=(result.warnings.length?'Notes: '+result.warnings.join(' / '):'')+
+        ' · '+result.retrieval.method+
+        ' · '+(result.grounding?.status==='no_relevant_evidence'?'No matching saved evidence':'Cited '+result.grounding?.sourceCount+' source(s)')+
+        (result.handoff?.digestProvider?' · AI-compressed by '+result.handoff.digestProvider:' · local evidence brief');
+      paintExport();
+    }catch(e){byId('contextPack').textContent=e.message;byId('sourceRefs').textContent='Unable to retrieve answer: '+e.message;}
+    finally{setBusy('askBtn',false);byId('askBtn').textContent='Get answer';}
+  });
+  byId('copyBtn').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(byId('copyBtn').dataset.pack||'');byId('copyBtn').textContent='Copied';}
+    catch(e){byId('sourceRefs').textContent='Clipboard unavailable: '+e.message;}
+  });
+  byId('downloadPackBtn').addEventListener('click',()=>{
+    const text=byId('downloadPackBtn').dataset.pack||'';if(!text)return;
+    const blob=new Blob([text],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=exportFilename();
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  });
+  byId('refreshBtn').addEventListener('click',()=>refresh());
+  byId('projectName').addEventListener('change',()=>{
+    byId('contextPack').textContent='No compiled context yet. Retrieve a question for this project.';
+    byId('packStats').textContent='Retrieve a question to generate a cited context pack';
+    byId('sourceRefs').textContent='';
+    byId('copyBtn').disabled=true;byId('downloadPackBtn').disabled=true;
+    compressedExport='';fullReadmeExport='';compressedInfo='';handoffMode='compressed';
+    paintExport();renderAnswer(null,'');
+    renderProjects(libraryProjects);
+    loadTrace().catch(e=>setFeedback(e.message,true));
+  });
+  byId('contextPack').addEventListener('dragstart',event=>{
+    const text=byId('downloadPackBtn').dataset.pack||'';
+    if(!text||!event.dataTransfer){event.preventDefault();return;}
+    const filename=exportFilename();
+    try{event.dataTransfer.items.add(new File([text],filename,{type:'text/markdown'}));}catch{}
+    event.dataTransfer.setData('text/plain',text);
+    event.dataTransfer.setData('text/html','<pre>'+text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>');
+    event.dataTransfer.setData('DownloadURL','text/markdown:'+filename+':data:text/markdown;charset=utf-8,'+encodeURIComponent(text));
+    event.dataTransfer.effectAllowed='copy';
+  });
+  let locatedSource=null;
+  byId('locateSourceBtn').addEventListener('click',async()=>{
+    const id=byId('sourceIdLookup').value.trim();
+    locatedSource=null;byId('copyLocatedBtn').disabled=true;
+    if(!id){byId('locatedSourceResult').textContent='Paste a source ID first.';return;}
+    try{
+      const data=await api('source/locate?id='+encodeURIComponent(id));
+      locatedSource=data.source;
+      byId('locatedSourceResult').textContent='Found: '+data.source.title+' · Project: '+data.source.project+
+        ' · '+new Date(data.source.capturedAt).toLocaleString()+
+        '. Select a destination project above, then use Copy into selected project.';
+      byId('copyLocatedBtn').disabled=false;
+    }catch(error){byId('locatedSourceResult').textContent='Lookup failed: '+error.message;}
+  });
+  byId('copyLocatedBtn').addEventListener('click',async()=>{
+    if(!locatedSource||!project()){byId('locatedSourceResult').textContent='Find a source and select a destination project.';return;}
+    try{
+      const result=await api('source/copy','POST',{sourceId:locatedSource.id,project:project()});
+      byId('locatedSourceResult').textContent='Source '+result.id+' is now indexed under project '+result.project+
+        (result.deduped?' (already present).':' (copied).')+' Original source is preserved.';
+      await refresh();
+    }catch(error){byId('locatedSourceResult').textContent='Copy failed: '+error.message;}
+  });
+  document.querySelectorAll('.provider-row').forEach(row=>{
+    const provider=row.dataset.provider,field=row.querySelector('input');
+    const feedback=byId('providerFeedback'),connection=row.querySelector('.provider-connection');
+    const view=row.querySelector('.provider-view'),save=row.querySelector('.provider-save');
+    const test=row.querySelector('.provider-test');
+    function hideKey(){
+      field.type='password';field.value='';field.readOnly=false;
+      view.textContent='View';
+    }
+    async function testConnection(){
+      test.disabled=true;connection.textContent='Checking provider credentials…';
+      connection.classList.remove('verified','failed');
+      try{
+        const result=await api('providers/test','POST',{provider});
+        connection.textContent=result.connected?'Connected · verified at '+new Date(result.testedAt).toLocaleTimeString()
+          :'Not connected · '+result.message;
+        connection.classList.toggle('verified',result.connected);
+        connection.classList.toggle('failed',!result.connected);
+      }catch(error){
+        connection.textContent='Connection test failed: '+error.message;
+        connection.classList.add('failed');
+      }finally{test.disabled=false;}
+    }
+    view.addEventListener('click',async()=>{
+      if(field.type==='text'){hideKey();await refresh();return;}
+      try{
+        const data=await api('providers/key?provider='+encodeURIComponent(provider));
+        field.value=data.key;
+        field.type='text';
+        field.readOnly=true;
+        view.textContent='Hide';
+        feedback.textContent='Key revealed for '+provider+'. Hide it after checking. It is never included in exported memory.';
+        setTimeout(()=>{if(field.type==='text')hideKey();},30000);
+      }catch(error){feedback.textContent='Could not reveal saved key: '+error.message;}
+    });
+    test.addEventListener('click',()=>void testConnection());
+    save.addEventListener('click',async()=>{
+      if(field.readOnly){feedback.textContent='Click Hide, then paste the replacement API key.';return;}
+      if(!field.value.trim()){feedback.textContent='Paste a '+provider+' key before saving.';return;}
+      save.disabled=true;
+      try{
+        await api('providers','POST',{provider,key:field.value.trim()});
+        hideKey();
+        feedback.textContent=provider+' API key saved securely. Checking its connection…';
+        await refresh();
+        await testConnection();
+      }catch(error){feedback.textContent='Provider setup failed: '+error.message;}
+      finally{save.disabled=false;}
+    });
+    row.querySelector('.provider-remove').addEventListener('click',async()=>{
+      try{
+        await api('providers','POST',{provider,key:null});
+        hideKey();
+        connection.textContent='Connection not tested';
+        connection.classList.remove('verified','failed');
+        feedback.textContent=provider+' dashboard key removed. Environment fallback may still be active.';
+        await refresh();
+      }catch(error){feedback.textContent='Removal failed: '+error.message;}
+    });
+  });
+  byId('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))byId('askBtn').click();});
+  refresh();
+  refreshInstallers();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,19 @@
 # SCIMEM — Build Progress
 
+## Local release milestone — 2026-11-22
+
+- **Product surface:** browser extension + stdio MCP only; no standalone SCIMEM CLI distributable.
+- **Retrieval:** title+body SQLite FTS5 Porter index, decision-term expansion, relevance scoring, source diversity and optional NVIDIA semantic RRF.
+- **Answer synthesis:** delegated to the connected host model (OpenCode uses its selected model); no local Groq planner or OpenRouter answer call.
+- **Export:** local extension now exposes a draggable Markdown context card, Copy and Download actions.
+- **Installation:** npm package installed user-locally at `~/.local/share/scimem`; the previous `/usr/lib/node_modules` EACCES path is avoided.
+- **OpenCode:** global MCP entry registered and `opencode mcp list` reports `scimem connected`.
+- **Packaging:** updated MCP and extension ZIPs built; Linux and Windows user-local installers included; both OpenCode config schemas are documented.
+- **Verification:** 155/155 tests across 24 files; local/extension typechecks, ESLint, production build and package verification passed. MCP stdio E2E passed for initialization, project binding, capture, search, context compilation, source reading, cross-project search, safe workspace snapshot and prompt discovery. Local HTTP health/capabilities/dashboard checks returned 200.
+- **Manual acceptance still required:** Chrome profile does not currently show SCIMEM installed. Load unpacked from `~/Desktop/scimem-extension (8)`, pair it, capture a live page and verify dragging the context card into another AI chat. Browser automation could not complete this final click-through in the build environment.
+- **Provider configuration:** no SCIMEM-scoped `NVIDIA_API_KEY` is present in the local process environment; optional NVIDIA semantic retrieval remains unavailable until explicitly configured. OpenCode's own model credentials remain in OpenCode.
+
+
 Status legend: `TODO` | `DONE` | `BLOCKED`
 All dates in `YYYY-MM-DD`. Updated at the end of every step (Agent Protocol rule 7).
 
@@ -73,3 +87,12 @@ All dates in `YYYY-MM-DD`. Updated at the end of every step (Agent Protocol rule
 | S11.1 | Security review | TODO | | |
 | S11.2 | Cost and rate guard | TODO | | |
 | S11.3 | Docs and demo | TODO | | |
+
+## Local-first developer memory preview (new architecture track)
+
+These stages coexist with the original cloud implementation. They do not mark its uncompleted phases as done.
+
+| L1 | Local SQLite engine + FTS5 + evidence compiler | DONE | 2026-11-22 | Project-scoped sources, chunks, dedup, provenance links, estimated-token context pack with citations; tests passing |
+| L2 | Optional Groq/NVIDIA/OpenRouter adapters | DONE | 2026-11-22 | Explicit opt-in remote calls with mocked adapter tests; live provider availability not exercised |
+| L3 | Local dashboard, versioned loopback API and CLI | DONE | 2026-11-22 | CLI capture/ask/trace, authenticated localhost API, source timeline and graph; local CLI + HTTP smoke passed |
+| L4 | Cloud migration, extension pairing, Git and MCP | TODO | | Planned in docs/LOCAL_FIRST.md; existing cloud workflows intentionally left intact |
