@@ -1,5 +1,17 @@
 # SCIMEM — Recorded Decisions & Verified Facts
 
+## Current local product architecture (2026-11-22)
+
+The current open-source local product is the browser extension + stdio MCP server. Earlier cloud/provider experiments below are historical context and do not describe the current local answer path.
+
+- Retrieval: local SQLite FTS5 title+body index with Porter stemming, decision-term expansion, relevance re-ranking, source diversity and source URL citations.
+- Synthesis: the connected coding agent uses its currently selected host model (for example OpenCode). SCIMEM returns evidence and does not make a second Groq/OpenRouter answer call.
+- Optional semantic retrieval: NVIDIA embeddings only, explicitly opted into by the user and gated by `NVIDIA_API_KEY` in the MCP process environment.
+- Extension export: compressed context is draggable as a Markdown file and also supports Copy and Download.
+- Installation: npm package is installed into a user-owned prefix (`~/.local/share/scimem` by default); never require `sudo npm install -g`.
+- Cross-project access is explicit through `scimem_search_all`; default project searches stay workspace-scoped.
+
+
 > Rule: verify external APIs from official docs before coding; record everything here.
 > This file grows every time we verify a model ID, dimension, endpoint, or make a design tradeoff.
 
@@ -67,10 +79,10 @@ Other caveats:
 - **WXT 0.21 gotchas:** `defineBackground` moved to `wxt/utils/define-background`; the generated `.wxt/tsconfig.json` includes `../**/*` which drags root `node_modules` `.d.ts` into typecheck — the extension uses its own tsconfig extending `tsconfig.base.json` with **no `@/` alias** (relative imports only; the alias made tsc's inferred background type non-portable, TS2742).
 - Demo/hint text in the panel UI must never contain credentials (email-only hint; password stays in `.env.local`).
 
-## Locked decisions (from guide §2 — do not change without telling the user)
+## Historical cloud-plan decisions (from guide §2; not the current local product)
 
 - Cloud: Vercel (web+API), Supabase (Postgres+pgvector+tsvector+Auth+Storage), separate worker host later.
-- Embeddings/rerank = NVIDIA; fast LLM = Groq; answer generation = OpenRouter (Groq fallback).
+- Historical cloud stack: embeddings/rerank = NVIDIA; fast LLM = Groq; answer generation = OpenRouter (Groq fallback). The current local MCP does not use Groq/OpenRouter for answers.
 - TypeScript strict everywhere; pnpm workspaces monorepo; Next.js App Router; WXT+React+Tailwind extension; zod on every API boundary.
 - RLS on every table; user-scoped Supabase client in API; service-role server-side only.
 - Provider keys server-side only; extension holds only Supabase URL + anon key + API base URL.
@@ -84,3 +96,14 @@ Other caveats:
 - **2026-09-20 (S1.2):** zod **v4** dropped the `received` field on `invalid_type` issues — a formatter must judge "missing" from the source object (undefined/null/'') instead of the error shape. Applied in `env.ts`.
 - **2026-09-20 (S1.2):** The guide's env table (§5) has no server-side `SUPABASE_URL`; the Supabase URL lives only in `NEXT_PUBLIC_SUPABASE_URL`. Removed the redundant var so `serverEnv()` matches the guide exactly.
 - **2026-09-20 (S1.2):** Real `.env.local` check fails fast listing only the five model vars (`NVIDIA_EMBED_MODEL/DIM/RERANK_MODEL`, `GROQ_MODEL`, `OPENROUTER_MODEL`) that S1.3b must verify. Intended.
+
+## 2026-11-22 — Local-first architecture preview (explicit user direction)
+
+- **Cloud is no longer the only long-term storage target.** Keep the existing Supabase implementation functional during the transition; introduce a separate local authoritative memory engine first, with migration after import/export and isolation tests.
+- **Local database:** Node 26 `node:sqlite` (SQLite FTS5 + WAL) for project-scoped source originals, chunks, citations, links and optional model-tagged Float32 embeddings. SQLite's built-in FTS5 requires no additional infrastructure.
+- **Compression:** Conservative query-aware *verbatim* passage selection under a bounded, estimated-token budget. Do not remove negation or technical identifiers merely to shorten text. The context pack is derivative; the stored original is authoritative.
+- **Embeddings:** NVIDIA NIM passage/query APIs are opt-in. MVP cosine search scans up to 5,000 stored vectors with a matching model tag, not production ANN. Evaluate sqlite-vec and a local ONNX embedding model before scaling.
+- **Provider orchestration:** Groq for optional keyword planning, NVIDIA for optional vectors, OpenRouter for optional cited answer generation. Remote failures degrade to lexical/offline packs. Their adapters are unit-tested with mocked HTTP; production keys and models still require live checks.
+- **Local API:** Loopback-only, bearer-token protected with origin and host checks. Dashboard is served at `127.0.0.1:4318` and CLI uses the same SQLite store directly. Chrome extension pairing remains future work.
+- **Research references:** Caveman Engine / Caveman Compression and Microsoft LLMLingua/LongLLMLingua informed the compression goals, but these libraries are not included. This avoids unvalidated destructive grammar-based compression until benchmark quality is measured.
+- **Verification:** `pnpm test` 122 tests pass; `pnpm lint` clean; `pnpm build` passes after resolving a pre-existing Next.js import in `apps/web/lib/intelligence.ts`; manual offline CLI and authenticated API smoke passed. Browser DOM loads via Chrome headless; detailed visual audit and real provider-key smoke remain outstanding.

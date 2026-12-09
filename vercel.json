@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "corepack enable && pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @scimem/website build && pnpm site:verify",
+  "outputDirectory": "apps/website/out",
+  "cleanUrls": true,
+  "trailingSlash": true
+}

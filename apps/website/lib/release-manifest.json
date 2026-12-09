@@ -1,0 +1,16 @@
+{
+  "version": "0.3.0",
+  "generatedAt": "2026-12-09T07:27:12.991Z",
+  "files": [
+    {
+      "filename": "scimem-0.3.0.tgz",
+      "bytes": 266748,
+      "sha256": "29e33e1690f50b42199a169f2de1062d48427446acbc69e2faf6cb128d0ba7c8"
+    },
+    {
+      "filename": "scimem-extension.zip",
+      "bytes": 91829,
+      "sha256": "0f0ac694e829eadfeed4874da7072eae56ed62c16229ccaed0f196d9c0aea3b0"
+    }
+  ]
+}
