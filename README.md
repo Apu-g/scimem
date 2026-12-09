@@ -15,7 +15,7 @@ pnpm site:verify
 pnpm site:dev # http://localhost:3005
 ```
 
-Deploy from the repository root using the included `vercel.json`. See **[VERCEL_DEPLOY.md](VERCEL_DEPLOY.md)** for the exact Vercel project settings, user installation steps, and release update process. The public npm package is not published yet; the website distributes the verified versioned `.tgz` archive directly.
+The website is committed as a **prebuilt static export** in `apps/website/out/`, so Vercel needs no npm install or Next.js build. Select only the **website** app, set Framework to **Other**, and use the included `apps/website/vercel.json`. See **[VERCEL_DEPLOY.md](VERCEL_DEPLOY.md)** for the exact settings and update process. The public npm package is not published yet; the website distributes the verified versioned `.tgz` archive directly.
 
 ## Three steps
 

@@ -1,0 +1,4 @@
+# Intentionally version the prebuilt public website so Vercel deploys without npm.
+# This overrides the monorepo root's general "out/" ignore rule.
+!/out/
+!/out/**

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo SCIMEM prebuilt static site - no npm install required",
+  "buildCommand": "node scripts/verify-static.mjs",
+  "outputDirectory": "out",
+  "cleanUrls": true,
+  "trailingSlash": true
+}
